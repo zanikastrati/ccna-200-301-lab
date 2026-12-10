@@ -1,61 +1,61 @@
-# Mësimi 02 — Konfigurimet Bazike të Pajisjeve
+# Lab 02 — Device Basics & Initial Configuration
 
-## Çfarë problemi zgjidh (analogji e thjeshtë)
-Imagjino një ekip punonjësish ku çdo pajisje ka emrin e saj të qartë, portat e saj të emërtuara ose të çaktivizuara kur nuk duhen, dhe qasjen bazë të menaxhimit (`console` / `vty`) të hapur. Konfigurimi bazik shmang ngatërrimin mes pajisjeve dhe jep një pikënisje të pastër para vendosjes së protokolleve të rrjetit.
+## Problem Solved (Plain Analogy)
+Think of a team where every device has a clear name, unneeded ports are shut down, and basic console/VTY access is configured consistently. Baseline configuration prevents mix-ups between devices and establishes a clean foundation before enabling routing or switching protocols.
 
-## Teoria
-- `hostname`: Vendos emrin unik të pajisjes në prompt (p.sh. `Edge-Router`, `Dist-Switch-1`, `Dist-Switch-2`, `Access-Switch-1`, `Access-Switch-2`).
-- Ndërfaqet `routed` (`no switchport` / `GigabitEthernet` në router) vs ndërfaqet `switchport` (`access` / `trunk` / `shutdown`): Ndërfaqet e rrugëzimit mbajnë adresa IP të nënrrjeteve, ndërsa portat e switch-it përdoren për trafik Layer 2 ose kalojnë në `no switchport` kur duhen si ndërfaqe Layer 3.
-- `ip routing`: Aktivizon rrugëzimin IPv4 mes VLAN-eve/ndërfaqeve në switch-at Layer 3 (`Dist-Switch-1` dhe `Dist-Switch-2`).
-- `line con 0` dhe `line vty`: Linjat e qasjes lokale (konsolë) dhe në distancë (`vty`), ku në këto konfigurime shfaqet `login` pa fjalëkalim apo `service password-encryption` të aktivizuar.
+## Theory
+- `hostname`: Sets a unique device identifier in the CLI prompt (such as `Edge-Router`, `Dist-Switch-1`, `Dist-Switch-2`, `Access-Switch-1`, and `Access-Switch-2`).
+- Routed interfaces (`no switchport` or router `GigabitEthernet` interfaces) vs switchports (`access`, `trunk`, `shutdown`): Routed interfaces carry Layer 3 IP subnets directly, whereas switchports handle Layer 2 traffic or move to `no switchport` when Layer 3 point-to-point/routed behavior is needed.
+- `ip routing`: Enables IPv4 routing across VLANs and Layer 3 interfaces on multilayer distribution switches (`Dist-Switch-1` and `Dist-Switch-2`).
+- `line con 0` and `line vty`: Local console and remote VTY access lines; in the observed lab configurations, `login` is present with `no service password-encryption` and no passwords configured in the closed lab environment.
 
-## Pse e bëjmë kështu
-- Emërtimi i qartë (`hostname`) ndihmon të mos ngatërrohen `Dist-Switch-1`, `Dist-Switch-2`, `Access-Switch-1`, `Access-Switch-2` dhe `Edge-Router` gjatë konfigurimit dhe verifikimit.
-- Aktivizimi i `ip routing` në `Dist-Switch-1` dhe `Dist-Switch-2` u lejon switch-ave të shpërndarjes të bëjnë rrugëzim mes VLAN-eve (`Vlan10`, `Vlan20`, `Vlan30`) dhe lidhjeve me `Edge-Router`.
-- Mbyllja e `interface Vlan1` me `shutdown` në pajisjet e shfaqura shmang përdorimin e VLAN-it default `1` për trafik menaxhimi/rrugëzimi.
+## Why We Do It This Way
+- Clear `hostname` values avoid confusion between `Dist-Switch-1`, `Dist-Switch-2`, `Access-Switch-1`, `Access-Switch-2`, and `Edge-Router` during configuration and verification.
+- Enabling `ip routing` on `Dist-Switch-1` and `Dist-Switch-2` allows inter-VLAN routing (`Vlan10`, `Vlan20`, `Vlan30`) and Layer 3 forwarding toward `Edge-Router`.
+- Keeping `interface Vlan1` shut down (`no ip address` / `shutdown`) avoids using default VLAN 1 for management or routing.
 
-## Topologjia
-| Pajisja | Roli bazë i vërejtur | IP / Ndërfaqe kyçe nga `running-config` | Veçori bazë të vërejtura |
+## Topology
+| Device | Observed Role | Key Interfaces / IPs from `running-config` | Observed Baseline Settings |
 | :--- | :--- | :--- | :--- |
 | `Edge-Router` | Router (`CISCO2911/K9`) | `Gi0/0`: `10.0.0.2/30`, `Gi0/1`: `10.0.1.2/30` (`WAN_CONNECTION_TO_INTERNET`), `Gi0/2`: `8.8.8.1/24`, `Vlan1`: `shutdown` | `ip cef`, `no ipv6 cef`, `line vty 0 4` (`login`) |
-| `Dist-Switch-1` | Switch Layer 3 (Distribution) | `Gi0/1` (`no switchport`): `10.0.0.1/30`; `Vlan10`: `192.168.10.2/24`, `Vlan20`: `192.168.20.2/24`, `Vlan30`: `192.168.30.2/24`, `Vlan1`: `shutdown` | `ip routing`, `spanning-tree mode rapid-pvst`, `line vty 0 4` (`login`) |
-| `Dist-Switch-2` | Switch Layer 3 (Distribution) | `Gi0/1` (`no switchport`): `10.0.1.1/30`; `Vlan10`: `192.168.10.3/24`, `Vlan20`: `192.168.20.3/24`, `Vlan30`: `192.168.30.3/24`, `Vlan1`: `shutdown` | `ip routing`, `no service dhcp`, `spanning-tree mode rapid-pvst`, `line vty 0 4` (`login`) |
-| `Access-Switch-1` | Switch Layer 2 (Access) | `Vlan1`: `shutdown`; portat `Fa0/1-6`, `Fa0/10`, `Gig0/1-2` të konfiguruara | `spanning-tree mode rapid-pvst`, `line vty 0 4` dhe `5 15` (`login`) |
-| `Access-Switch-2` | Switch Layer 2 (Access) | `Vlan1`: `shutdown`; `Po2`, `Fa0/1-2`, `Fa0/21-22` të konfiguruara | `spanning-tree mode pvst`, `line vty 0 4` dhe `5 15` (`login`) |
+| `Dist-Switch-1` | Layer 3 Switch (Distribution) | `Gi0/1` (`no switchport`): `10.0.0.1/30`; `Vlan10`: `192.168.10.2/24`, `Vlan20`: `192.168.20.2/24`, `Vlan30`: `192.168.30.2/24`, `Vlan1`: `shutdown` | `ip routing`, `spanning-tree mode rapid-pvst`, `line vty 0 4` (`login`) |
+| `Dist-Switch-2` | Layer 3 Switch (Distribution) | `Gi0/1` (`no switchport`): `10.0.1.1/30`; `Vlan10`: `192.168.10.3/24`, `Vlan20`: `192.168.20.3/24`, `Vlan30`: `192.168.30.3/24`, `Vlan1`: `shutdown` | `ip routing`, `no service dhcp`, `spanning-tree mode rapid-pvst`, `line vty 0 4` (`login`) |
+| `Access-Switch-1` | Layer 2 Switch (Access) | `Vlan1`: `shutdown`; `Fa0/1-6`, `Fa0/10`, `Gig0/1-2` configured | `spanning-tree mode rapid-pvst`, `line vty 0 4` and `5 15` (`login`) |
+| `Access-Switch-2` | Layer 2 Switch (Access) | `Vlan1`: `shutdown`; `Po2`, `Fa0/1-2`, `Fa0/21-22` configured | `spanning-tree mode pvst`, `line vty 0 4` and `5 15` (`login`) |
 
-## Konfigurimi
+## Configuration
 ```cisco
 configure terminal
-! Vendos emrin e pajisjes
-hostname <Emri-Pajisjes>
-! Aktivizon rrugëzimin IPv4 në switch Layer 3
+! Set the device hostname
+hostname <Device-Name>
+! Enable IPv4 routing on Layer 3 switches
 ip routing
-! Shembull ndërfaqeje të mbyllur Vlan1
+! Shut down default VLAN 1 interface
 interface Vlan1
  no ip address
  shutdown
 exit
-! Konfigurimi bazë i linjës VTY
+! Basic VTY line configuration
 line vty 0 4
  login
 end
 ```
 
-## Verifikimi
+## Verification
 ```cisco
 show running-config
 show ip interface brief
 ```
-Output-i i pritur: shfaqet `hostname`-i i saktë, statusi i ndërfaqeve (`up/up` ose `administratively down/down`), adresat IP të caktuara dhe prezenca e `ip routing` në switch-at e shpërndarjes (`Dist-Switch-1` dhe `Dist-Switch-2`).
+Expected output: Displays the configured `hostname`, interface link/protocol statuses (`up/up` or `administratively down/down`), assigned IP addresses, and `ip routing` active on `Dist-Switch-1` and `Dist-Switch-2`.
 
-## Gabimet që hasëm dhe zgjidhja
-- Në konfigurimet e shfaqura vërehet `no service password-encryption` dhe `login` pa fjalëkalim të vendosur në linjat `vty`/`con` (në lab të mbyllur), si dhe `no service dhcp` te `Dist-Switch-2`. Për prodhim ose konfigurim të plotë sigurie, fjalëkalimet vendosen me `<fjalekalimi>` dhe enkriptohen.
+## Issues Encountered & Resolution
+- The observed lab configurations include `no service password-encryption` and `login` without passwords on VTY/console lines (in a closed lab environment), as well as `no service dhcp` on `Dist-Switch-2`. For production or full security hardening, strong passwords should be set and encrypted.
 
-## Pika kyçe për provim
-- `ip routing` nevojitet në switch-in Layer 3 për të bërë rrugëzim mes nënrrjeteve/VLAN-eve.
-- Ndërfaqet `no switchport` funksionojnë si ndërfaqe të rrugëzimit Layer 3 dhe pranojnë direkt komandën `ip address`.
+## Exam Key Takeaways
+- `ip routing` is required on a Layer 3 switch to route traffic between VLANs/subnets.
+- Interfaces configured with `no switchport` act as Layer 3 routed interfaces and accept direct IP address assignment.
 
-## Pyetje vetëkontrolli
-- Çfarë bën komanda `ip routing` në `Dist-Switch-1` dhe `Dist-Switch-2`?
-- Pse te `GigabitEthernet0/1` në `Dist-Switch-1` dhe `Dist-Switch-2` përdoret `no switchport`?
-- Si tregohet në `running-config` që `interface Vlan1` nuk është aktive?
+## Self-Check Questions
+- What does `ip routing` enable on `Dist-Switch-1` and `Dist-Switch-2`?
+- Why is `no switchport` used on `GigabitEthernet0/1` on `Dist-Switch-1` and `Dist-Switch-2`?
+- How does `running-config` show that `interface Vlan1` is administratively down?

@@ -1,74 +1,80 @@
-# Mësimi 03 — VLAN-et, 802.1Q Trunking & DTP
+# Lab 03 — VLANs, 802.1Q Trunking & DTP
 
-## Çfarë problemi zgjidh (analogji e thjeshtë)
-Imagjino një ndërtesë me disa zyra ku mesazhet e brendshme të një zyre duhet të qëndrojnë aty, ndërsa mes dy kateve kalon një kabllo i vetëm me zarfe të etiketuara sipas zyrës. VLAN-et ndajnë trafikun brenda switch-it pa pasur nevojë për switch-a të veçantë fizikë, ndërsa 802.1Q trunk-u lejon kalimin e shumë VLAN-eve mbi një lidhje të vetme fizike mes switch-eve.
+## Problem Solved (Plain Analogy)
+Think of an office building with separate departments where internal department traffic stays local, while a single link between floors carries labeled envelopes for multiple departments. VLANs divide Layer 2 broadcast domains across switches, while 802.1Q trunks carry multiple VLANs over a single physical link.
 
-## Teoria
-- Tabela MAC dhe flooding: Switch-i mëson adresën burimore MAC (Source MAC) dhe e lidh me portën hyrëse dhe VLAN-in; kur destinacioni MAC nuk është në tabelë ose është broadcast, korniza dërgohet (flood) në të gjitha portat aktive të të njëjtit VLAN, përveç portës hyrëse.
-- Portat access vs 802.1Q trunk: Portat access mbajnë trafik pa tag (untagged) për një VLAN të vetëm; portat trunk me 802.1Q mbajnë trafik për shumë VLAN-e duke etiketuar (tag) kornizat, ndërsa Native VLAN udhëton pa tag (untagged).
-- Native VLAN dhe mismatch: Kur të dy skajet e një trunk-u nuk kanë të njëjtin Native VLAN (p.sh. Native VLAN 20 në njërën anë dhe Native VLAN 1 në tjetrën), kornizat e paetiketuara trajtohen si të VLAN-it të gabuar në anën tjetër, duke sjellë ngatërresë trafiku, rrezik sigurie dhe njoftime për native VLAN mismatch.
-- DTP (Dynamic Trunking Protocol): Negocion gjendjen trunk/access mes portave; dy porta në dynamic auto nuk formojnë trunk. Konfigurimi i qartë (switchport mode trunk / access) shmang pasigurinë.
-- Portat e papërdorura: Vendosen në switchport mode access, caktohen në një VLAN të papërdorur dhe mbyllen me shutdown.
+## Theory
+- MAC address table and flooding: A switch maps source MAC addresses to VLANs and ingress ports; unknown unicast or broadcast frames are flooded out active ports in the same VLAN (excluding the ingress port).
+- Access vs 802.1Q trunk: Access ports carry untagged traffic for a single VLAN; 802.1Q trunk ports tag frames for tagged VLANs, while the **Native VLAN** is sent untagged.
+- Native VLAN mismatch: If both ends of a trunk use different native VLANs (for example, `20` vs `1`), untagged frames are placed into different VLANs on each side.
+- DTP: Two ports set to `dynamic auto` will not negotiate a trunk; explicitly setting `switchport mode trunk` or `switchport mode access` avoids ambiguous trunk negotiation.
 
-## Pse e bëjmë kështu
-- Pse ndajmë portat në VLAN-e (si VLAN 10, 20, 30): Që broadcast-et dhe trafiku i një grupi pajisjesh të mos përhapen pa nevojë te të tjerët.
-- Pse përdorim 802.1Q trunk: Që të kalojmë shumë VLAN-e mes switch-eve pa shtuar kabllo të veçanta për çdo VLAN, duke kontrolluar Native VLAN-in dhe VLAN-et e lejuara (si 10,20,30 te Fa0/10 drejt WLC-HQ-01).
-- Pse konfigurojmë qartë dhe mbyllim portat e lira: Për të shmangur negociimin e padëshiruar të DTP-së dhe për të ulur rrezikun në portat e papërdorura.
+## Why We Do It This Way
+- Segmenting users into dedicated VLANs (`10 STAFF`, `20 IT`, `30 GUEST`) keeps broadcast domains separate.
+- Using 802.1Q trunks (`switchport trunk encapsulation dot1q` / `switchport mode trunk`) between switches and toward `WLC-HQ-01` / `AP-FL1-01` carries the required VLANs (`10,20,30` or `10,20`).
 
-## Topologjia
-| Pajisja | Portat | Roli / Konfigurimi i vërejtur | Detaje të VLAN / Trunk |
+## Topology
+| Device | Ports / Channel | Observed Configuration | VLAN / Trunk Details |
 | :--- | :--- | :--- | :--- |
-| Access-Switch-1 | Fa0/1 - Fa0/3 | Access ports | VLAN 10, 20, 30 |
-| Access-Switch-1 | Fa0/6 | Trunk | Native VLAN 20 |
-| Access-Switch-1 | Gig0/1 - Gig0/2 | Trunks | Native VLAN 1 |
-| Dist-Switch-1 | Fa0/10 | Trunk (drejt WLC-HQ-01) | Native VLAN 20, VLAN të lejuara 10,20,30 |
-| Dist-Switch-1 | Gig0/2 | Trunk | Native VLAN 1 |
+| `Access-Switch-1` | `Fa0/1`, `Fa0/4` | `switchport mode access` | VLAN `10` (`STAFF`) |
+| `Access-Switch-1` | `Fa0/2`, `Fa0/10` | `switchport mode access` | VLAN `20` (`IT`) |
+| `Access-Switch-1` | `Fa0/3` | `switchport mode access` | VLAN `30` (`GUEST`) |
+| `Access-Switch-1` | `Fa0/6` (`Link_to_AP-FL1-01`) | `switchport mode trunk` | Native VLAN `20`, allowed `10,20,30` |
+| `Access-Switch-1` | `Gig0/1`, `Gig0/2` | `switchport mode trunk` | Native VLAN `1`, allowed `1-1005` (`1,10,20,30` active) |
+| `Access-Switch-2` | `Fa0/1` | `switchport mode access` | VLAN `10` (`STAFF`) |
+| `Access-Switch-2` | `Fa0/2` | `switchport mode access` | VLAN `20` (`IT`) |
+| `Access-Switch-2` | `Po2` (`Fa0/21-22`) | `switchport mode trunk` | Native VLAN `1`, allowed `10,20` |
+| `Dist-Switch-1` | `Fa0/10` (`Link_to_WLC-HQ-01`) | `dot1q`, `switchport mode trunk` | Native VLAN `20`, allowed `10,20,30` |
+| `Dist-Switch-1` | `Po1` (`Fa0/1-2`), `Po2` (`Fa0/21-22`), `Gig0/2` | `dot1q`, `switchport mode trunk` | `Po2` allowed `10,20`; `Gig0/2` trunk |
+| `Dist-Switch-2` | `Po1` (`Fa0/1-2`), `Gig0/2` | `dot1q`, `switchport mode trunk` | `Po1` and `Gig0/2` trunk |
 
-## Konfigurimi
+## Configuration
 ```cisco
 configure terminal
-! Krijon VLAN-et e përdorura në lab
+! Create and name VLANs
 vlan 10
+ name STAFF
 vlan 20
+ name IT
 vlan 30
+ name GUEST
 exit
-! Shembull porte access në VLAN 10
+! Example access port on Access-Switch-1
 interface FastEthernet0/1
  switchport mode access
  switchport access vlan 10
 exit
-! Shembull trunk 802.1Q me Native VLAN 20 dhe VLAN të lejuara 10,20,30
+! Example trunk with Native VLAN 20 and allowed VLANs 10,20,30
 interface FastEthernet0/10
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 20
  switchport trunk allowed vlan 10,20,30
 exit
-! Shembull mbylljeje të portës së papërdorur
-interface FastEthernet0/24
- switchport mode access
- switchport access vlan <vlan_i_paperdorur>
- shutdown
+! Example trunk on Access-Switch-2 (Po2)
+interface Port-channel2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
 end
 ```
 
-## Verifikimi
+## Verification
 ```cisco
-show mac address-table
-show interfaces trunk
 show vlan brief
+show interfaces trunk
+show mac address-table
 ```
-Output-i i pritur: tregon adresat MAC të mësuara sipas VLAN-it dhe portës, portat trunk me kapsulim 802.1q, Native VLAN-in dhe VLAN-et e lejuara, si dhe listën e VLAN-eve dhe anëtarësimin e portave.
+Expected output: `show vlan brief` lists `10 STAFF`, `20 IT`, `30 GUEST` on `Access-Switch-1` and `10 STAFF`, `20 IT` on `Access-Switch-2`; `show interfaces trunk` lists trunking interfaces (`Fa0/6`, `Gig0/1`, `Gig0/2` on `Access-Switch-1`; `Po2` on `Access-Switch-2`) and native/allowed VLANs; `show mac address-table` shows learned/static MAC entries per VLAN and port (such as `0030.a3d6.57ed` STATIC on `Fa0/1` VLAN 10 on `Access-Switch-1`).
 
-## Gabimet që hasëm dhe zgjidhja
-- Native VLAN mismatch (p.sh. Native VLAN 20 vs 1): Shkakton trajtim të ndryshëm të kornizave të paetiketuara në të dy anët e trunk-ut; zgjidhet duke përdorur të njëjtin Native VLAN në të dyja anët.
-- DTP dynamic auto në të dyja anët: Nuk formon trunk; zgjidhet me konfigurim të qartë të modalitetit të portës.
+## Issues Encountered & Resolution
+- Native VLAN mismatch (such as Native VLAN `20` vs `1`): Causes untagged frames to be mapped to different VLANs on each end of a trunk; resolved by matching the native VLAN across both sides.
+- DTP set to `dynamic auto` on both sides: Prevents trunk formation; resolved by explicitly configuring `switchport mode trunk` or `switchport mode access`.
 
-## Pika kyçe për provim
-- Flooding i kornizave me destinacion të panjohur/broadcast bëhet vetëm brenda të njëjtit VLAN (pa u kthyer në portën hyrëse).
-- Dy porta në dynamic auto nuk formojnë trunk, dhe Native VLAN dërgohet pa tag (untagged) në 802.1Q.
+## Exam Key Takeaways
+- Unknown unicast and broadcast flooding stays within the same **VLAN** (never back out the ingress port).
+- Two `dynamic auto` ports do not form a trunk, and **Native VLAN** traffic travels untagged on 802.1Q trunks.
 
-## Pyetje vetëkontrolli
-- Çfarë ndodh nëse dy porta të lidhura mes tyre janë të dyja në dynamic auto?
-- Pse është problem nëse Native VLAN në njërën anë të trunk-ut është 20 dhe në tjetrën është 1?
-- Ku dërgohet një kornizë broadcast kur hyn në një portë access të VLAN 10?
+## Self-Check Questions
+- What happens when two connected switch ports are both set to `dynamic auto`?
+- Why is a native VLAN mismatch (for example, `20` on one side and `1` on the other) an issue on a trunk link?
+- What does `10 0030.a3d6.57ed STATIC Fa0/1` on `Access-Switch-1` indicate?
