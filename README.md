@@ -1,6 +1,14 @@
-﻿# CCNA 200-301 Lab (Packet Tracer & CLI Notes)
+﻿# CCNA 200-301 Lab (Packet Tracer & CLI Documentation)
 
-Structured lab notes, topology state, and configuration references aligned with CCNA 200-301 v1.1.
+Complete lab documentation, topology mappings, rationale, concrete troubleshooting examples, and verification steps from the start of the lab through the current milestone.
+
+## Repository Structure
+- `topology/topology-overview.md`: Devices, cable/port mappings, VLANs, and IP/IPv6 reference.
+- `topology/*.pkt`: Cisco Packet Tracer topology file(s).
+- `labs/01-ipv6-fundamentals/notes.md`: IPv6 addressing, link-local vs global scopes, and interface states.
+- `labs/04-vlan-trunk-dtp/notes.md`: VLANs, 802.1Q trunks, Native VLAN mismatch, DTP, and unused port hardening.
+- `labs/05-stp-rstp/notes.md`: RSTP Root Bridge / Root Port, HSRP alignment, and PortFast + BPDU Guard (`err-disabled`).
+- `labs/06-etherchannel-lacp/notes.md`: LACP `Po1(SU)` and `Po2(SU)` setup, ports, and `(s)` -> `(I)` -> `(SU)` troubleshooting.
 
 ## Current Progress Snapshot
 - Network Fundamentals (20%): 50%

@@ -1,6 +1,19 @@
-﻿# STP / Rapid PVST+ (RSTP)
-- Verified `rstp` on `Access-Switch-1` and `Dist-Switch-1`.
-- `Dist-Switch-1` verified as Root Bridge on VLAN 10; `Access-Switch-1` forwards via Root Port `Gi0/1`.
-- Root Bridge election uses lowest Bridge ID (Priority + extended system ID, then lowest MAC).
-- Aligning Root Bridge with HSRP Active avoids suboptimal L2/L3 forwarding paths.
-- `spanning-tree portfast` speeds up access port forwarding for end hosts (never on inter-switch links); `spanning-tree bpduguard enable` puts ports receiving BPDUs into `err-disabled` (recover after removing rogue switch via `shutdown` then `no shutdown`).
+﻿# Lab 05 — STP / Rapid PVST+ (RSTP)
+
+## Why We Did This Lab
+Redundant switch links provide high availability, but without Spanning Tree they create Layer 2 loops, MAC table flapping, and broadcast storms. **RSTP (Rapid PVST+)** prevents loops while converging rapidly, and ties directly to **EtherChannel** (bundling parallel links so they carry traffic together instead of one being blocked) and **HSRP** (aligning Layer 2 forwarding with the active Layer 3 gateway).
+
+## Connections & Roles Verified
+- **Dist-Switch-1** & **Access-Switch-1**: Verified running `rstp`.
+- **Root Bridge**: `Dist-Switch-1` verified as Root Bridge on VLAN `10`.
+- **Root Port**: `Access-Switch-1` `Gi0/1` verified as Root Port in forwarding (`FWD`) state toward the Root Bridge across VLANs `1, 10, 20, 30`.
+
+## Process & Concrete Examples
+1. **Root Bridge Election**: Switches elect the Root Bridge using the lowest **Bridge ID** (`Priority + Extended System ID (VLAN ID)`, breaking ties with the lowest base MAC address).
+2. **Example — Root Bridge & HSRP Alignment**: If `Dist-Switch-1` is Root Bridge for VLAN `10` while `Dist-Switch-2` is the active HSRP default gateway for VLAN `10`, traffic from an access switch can follow a suboptimal L2/L3 path across the distribution layer. Keeping the Root Bridge and active HSRP router aligned avoids extra hops.
+3. **Example — PortFast & BPDU Guard on Access Ports**: On `Access-Switch-2`, `Fa0/1` (`PC-HR`) and `Fa0/2` (`PC-SALES`) connect to end hosts, so `spanning-tree portfast` allows immediate forwarding without waiting for STP state delays. Adding `spanning-tree bpduguard enable` protects those ports: if a rogue switch sends a BPDU into `Fa0/1` or `Fa0/2`, the port immediately goes into `err-disabled`. To recover after disconnecting the rogue switch, run `shutdown` then `no shutdown` on that interface.
+
+## Verification Commands
+- `show spanning-tree`
+- `show spanning-tree vlan 10`
+- `show interfaces status`
