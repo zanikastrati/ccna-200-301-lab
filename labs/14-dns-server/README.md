@@ -7,7 +7,7 @@ Think of a company with **two contact books**:
 
 ## Theory
 - **DNS (`UDP/TCP 53`)**: Maps domain/host names to IP addresses (`A Record`), so clients do not need to memorize raw IPs.
-- **Exact Name Matching**: DNS resolves exact strings (`cisco.com` vs. `[www.cisco.com](https://www.cisco.com)`); an unregistered name returns `Non-existent domain`.
+- **Exact Name Matching**: DNS resolves exact strings (`cisco.com` vs. `www.cisco.com`); an unregistered name returns `Non-existent domain`.
 - **Client DNS Source**: A client (`PC-IT`, `PC-GUEST`) queries whichever **DNS Server** IP is configured statically or delivered via **DHCP**.
 
 ## Topology & Observed Configuration
@@ -34,5 +34,5 @@ nslookup intranet.kompania.local
 
 ## Self-Check Questions
 1. Why did `nslookup intranet.kompania.local` fail on `PC-IT` even after adding the `A Record` on `Intranet-Server` (`192.168.20.10`)?
-2. Why did `ping -c 3 [www.cisco.com](https://www.cisco.com)` fail on `PC-IT`?
+2. Why did `ping -c 3 www.cisco.com` fail on `PC-IT`?
 3. Why does DNS resolution succeeding not guarantee HTTP/ICMP reachability on its own?
