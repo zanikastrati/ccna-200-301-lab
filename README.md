@@ -8,9 +8,7 @@ Hands-on **Cisco Packet Tracer** network engineering lab portfolio covering swit
 
 ## Enterprise Lab Topology
 
-![Enterprise Lab Topology](topology/enterprise-topology.png)
-
-> If the image is not yet visible, save your Packet Tracer topology screenshot as `topology/enterprise-topology.png` and push it to the repository.
+Full topology notes are documented in [`topology/topology-overview.md`](topology/topology-overview.md). Whenever new devices or subnets are added in upcoming labs, both the lab notes and the topology documentation are updated together.
 
 ### Topology Devices & Segments
 | Device / Host | Model / Type | Role & Connections |
