@@ -10,44 +10,57 @@ Hands-on **Cisco Packet Tracer** network engineering lab portfolio covering swit
 
 ```mermaid
 flowchart TD
-    EXT["Internet-DNS<br/>8.8.8.8 (External)"]
-    EDGE["Edge-Router<br/>OSPF / NAT / ACLs"]
-    DSW1["Dist-Switch-1<br/>HSRP / LACP / STP"]
-    DSW2["Dist-Switch-2<br/>HSRP / LACP / STP"]
-    ASW1["Access-Switch-1<br/>Access / 802.1Q Trunk"]
-    ASW2["Access-Switch-2<br/>Access / 802.1Q Trunk"]
-    PCIT["PC-IT<br/>.16 (GW .1)"]
-    SRV["Intranet-Server<br/>192.168.20.10 (DNS + DHCP)"]
-    WLC["WLC-HQ-01<br/>(CAPWAP)"]
-    AP1["AP-FL1-01"]
-    GUEST["PC-GUEST<br/>(Isolated)"]
+    INET["Server-PT<br/>Internet-DNS (8.8.8.8)"]
+    EDGE["2911<br/>Edge-Router"]
+    DSW1["3560-24PS<br/>Dist-Switch-1"]
+    DSW2["3560-24PS<br/>Dist-Switch-2"]
+    WLC["WLC-2504<br/>WLC-HQ-01"]
+    ASW1["2960-24TT<br/>Access Switch-1"]
+    ASW2["2960-24TT<br/>Access-Switch-2"]
+    AP1["LAP-PT<br/>AP-FL1-01"]
+    LAPTOP["Laptop-PT<br/>Laptop-WiFi-Test"]
+    PHONE["SMARTPHONE-PT<br/>Smartphone0"]
+    PCSTAFF["PC-PT<br/>PC STAFF"]
+    PCIT["PC-PT<br/>PC IT"]
+    SRV["Server-PT<br/>Intranet-Server"]
+    PCGUEST["PC-PT<br/>PC GUEST"]
+    PCHR["PC-PT<br/>PC-HR"]
+    PCSALES["PC-PT<br/>PC-SALES"]
 
-    EXT --- EDGE
+    INET --- EDGE
     EDGE --- DSW1
     EDGE --- DSW2
-    DSW1 <--> DSW2
+    DSW1 <==>|"LACP / STP (STP Alt/Blk)"| DSW2
+    DSW1 --- WLC
     DSW1 --- ASW1
+    DSW1 --- ASW2
+    DSW2 -.-|"STP Alt/Blk"| ASW1
     DSW2 --- ASW2
+    ASW1 --- AP1
+    ASW1 --- PCSTAFF
     ASW1 --- PCIT
     ASW1 --- SRV
-    ASW2 --- WLC
-    ASW2 --- GUEST
-    WLC --- AP1
+    ASW1 --- PCGUEST
+    ASW2 --- PCHR
+    ASW2 --- PCSALES
+    AP1 -.->|"Wi-Fi"| LAPTOP
+    AP1 -.->|"Wi-Fi"| PHONE
 ```
 
-### Topology Nodes & Addressing Reference
-| Device / Host | Role & Key Parameters | Notes |
+### Topology Devices & Segments
+| Device / Host | Model / Type | Role & Connections |
 | :--- | :--- | :--- |
-| `Internet-DNS` | `8.8.8.8` (External DNS) | Resolves external names such as `cisco.com`. |
-| `Edge-Router` | Routing (`OSPF`), `NAT/PAT`, `ACLs` | Connects internal enterprise subnets to the outside/NAT edge. |
-| `Dist-Switch-1` & `2` | `HSRP`, `LACP` EtherChannel, `STP/RSTP` | Redundant distribution layer with loop prevention and link aggregation. |
-| `Access-Switch-1` & `2` | Access VLANs & `802.1Q` Trunks | Connects endpoints, server, wireless controller, and guest traffic. |
-| `Intranet-Server` | `192.168.20.10` (GW `192.168.20.1`) | Hosts internal/external DNS records (`intranet.kompania.local`, `cisco.com`) and DHCP pools. |
-| `PC-IT` | `192.168.20.16/24` (GW `192.168.20.1`) | Verified via `ipconfig /all`, `nslookup`, and `ping`. |
-| `WLC-HQ-01` & `AP-FL1-01` | Wireless LAN Controller & Access Point | CAPWAP management and trunked wireless VLANs. |
-| `PC-GUEST` | Isolated Guest Host | Kept separated from internal corporate resources. |
+| `Internet-DNS` | `Server-PT` | External DNS (`8.8.8.8`) connected to `Edge-Router`. |
+| `Edge-Router` | `Cisco 2911` | Edge routing, NAT/PAT, and security policies between external and distribution/core links. |
+| `Dist-Switch-1` & `Dist-Switch-2` | `Cisco 3560-24PS` | Layer 3/2 distribution switches with redundant links, LACP/EtherChannel, HSRP, and STP loop blocking. |
+| `WLC-HQ-01` | `WLC-2504` | Wireless LAN Controller connected to `Dist-Switch-1`. |
+| `Access Switch-1` | `2960-24TT` | Connects to `Dist-Switch-1` (and redundant path to `Dist-Switch-2`), `AP-FL1-01`, `PC STAFF`, `PC IT`, `Intranet-Server`, and `PC GUEST`. |
+| `Access-Switch-2` | `2960-24TT` | Connects to `Dist-Switch-1` and `Dist-Switch-2`, serving `PC-HR` and `PC-SALES`. |
+| `AP-FL1-01` | `LAP-PT` | Lightweight AP connected to `Access Switch-1`, serving wireless `Laptop-WiFi-Test` and `Smartphone0`. |
+| `Intranet-Server` | `Server-PT` | Internal server (`192.168.20.10`) on `Access Switch-1` providing internal/split DNS and DHCP services. |
+| Endpoints | `PC-PT` / `Laptop-PT` / `SMARTPHONE-PT` | `PC STAFF`, `PC IT`, `PC GUEST` on `Access Switch-1`; `PC-HR`, `PC-SALES` on `Access-Switch-2`; `Laptop-WiFi-Test` and `Smartphone0` over Wi-Fi. |
 
-> **Topology Screenshots (`topology/`):** Export Packet Tracer screenshots into `topology/` and embed them here (for example `![Enterprise Topology](topology/enterprise-topology.png)`).
+> **Note:** Topology diagram and device list are maintained alongside labs and will be updated whenever new devices or subnets are added in future labs.
 
 ---
 
