@@ -8,44 +8,9 @@ Hands-on **Cisco Packet Tracer** network engineering lab portfolio covering swit
 
 ## Enterprise Lab Topology
 
-```mermaid
-flowchart TD
-    INET["Server-PT<br/>Internet-DNS (8.8.8.8)"]
-    EDGE["2911<br/>Edge-Router"]
-    DSW1["3560-24PS<br/>Dist-Switch-1"]
-    DSW2["3560-24PS<br/>Dist-Switch-2"]
-    WLC["WLC-2504<br/>WLC-HQ-01"]
-    ASW1["2960-24TT<br/>Access Switch-1"]
-    ASW2["2960-24TT<br/>Access-Switch-2"]
-    AP1["LAP-PT<br/>AP-FL1-01"]
-    LAPTOP["Laptop-PT<br/>Laptop-WiFi-Test"]
-    PHONE["SMARTPHONE-PT<br/>Smartphone0"]
-    PCSTAFF["PC-PT<br/>PC STAFF"]
-    PCIT["PC-PT<br/>PC IT"]
-    SRV["Server-PT<br/>Intranet-Server"]
-    PCGUEST["PC-PT<br/>PC GUEST"]
-    PCHR["PC-PT<br/>PC-HR"]
-    PCSALES["PC-PT<br/>PC-SALES"]
+![Enterprise Lab Topology](topology/enterprise-topology.png)
 
-    INET --- EDGE
-    EDGE --- DSW1
-    EDGE --- DSW2
-    DSW1 <==>|"LACP / STP (STP Alt/Blk)"| DSW2
-    DSW1 --- WLC
-    DSW1 --- ASW1
-    DSW1 --- ASW2
-    DSW2 -.-|"STP Alt/Blk"| ASW1
-    DSW2 --- ASW2
-    ASW1 --- AP1
-    ASW1 --- PCSTAFF
-    ASW1 --- PCIT
-    ASW1 --- SRV
-    ASW1 --- PCGUEST
-    ASW2 --- PCHR
-    ASW2 --- PCSALES
-    AP1 -.->|"Wi-Fi"| LAPTOP
-    AP1 -.->|"Wi-Fi"| PHONE
-```
+> If the image is not yet visible, save your Packet Tracer topology screenshot as `topology/enterprise-topology.png` and push it to the repository.
 
 ### Topology Devices & Segments
 | Device / Host | Model / Type | Role & Connections |
@@ -59,8 +24,6 @@ flowchart TD
 | `AP-FL1-01` | `LAP-PT` | Lightweight AP connected to `Access Switch-1`, serving wireless `Laptop-WiFi-Test` and `Smartphone0`. |
 | `Intranet-Server` | `Server-PT` | Internal server (`192.168.20.10`) on `Access Switch-1` providing internal/split DNS and DHCP services. |
 | Endpoints | `PC-PT` / `Laptop-PT` / `SMARTPHONE-PT` | `PC STAFF`, `PC IT`, `PC GUEST` on `Access Switch-1`; `PC-HR`, `PC-SALES` on `Access-Switch-2`; `Laptop-WiFi-Test` and `Smartphone0` over Wi-Fi. |
-
-> **Note:** Topology diagram and device list are maintained alongside labs and will be updated whenever new devices or subnets are added in future labs.
 
 ---
 
