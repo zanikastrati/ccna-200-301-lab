@@ -1,6 +1,9 @@
-﻿# CCNA 200-301 Lab Topology — Full Baseline (From Start to Current State)
+# CCNA 200-301 Lab Topology — Full Baseline (From Start to Current State)
 
 ## Purpose of This Document
+
+![Enterprise Lab Topology](topology.png)
+
 This file documents the physical/logical connections, VLAN assignments, protocols, and verification states built across the Packet Tracer lab from the beginning up to the current LACP (`Po1` & `Po2`) milestone.
 
 ## Devices in Topology

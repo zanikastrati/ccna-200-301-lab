@@ -8,7 +8,9 @@ Hands-on **Cisco Packet Tracer** network engineering lab portfolio covering swit
 
 ## Enterprise Lab Topology
 
-Full topology notes are documented in [`topology/topology-overview.md`](topology/topology-overview.md). Whenever new devices or subnets are added in upcoming labs, both the lab notes and the topology documentation are updated together.
+![Enterprise Lab Topology](topology/topology.png)
+
+Full port, VLAN, LACP, RSTP, and addressing breakdown is maintained in [`topology/topology-overview.md`](topology/topology-overview.md). Whenever new devices or subnets are added in upcoming labs, both the lab notes and the topology documentation are updated together.
 
 ### Topology Devices & Segments
 | Device / Host | Model / Type | Role & Connections |
