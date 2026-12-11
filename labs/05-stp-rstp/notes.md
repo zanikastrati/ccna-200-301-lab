@@ -1,4 +1,4 @@
-﻿# Lab 05 — STP / Rapid PVST+ (RSTP)
+# Lab 05 — STP / Rapid PVST+ (RSTP)
 
 ## Why We Did This Lab
 Redundant switch links provide high availability, but without Spanning Tree they create Layer 2 loops, MAC table flapping, and broadcast storms. **RSTP (Rapid PVST+)** prevents loops while converging rapidly, and ties directly to **EtherChannel** (bundling parallel links so they carry traffic together instead of one being blocked) and **HSRP** (aligning Layer 2 forwarding with the active Layer 3 gateway).
@@ -17,3 +17,8 @@ Redundant switch links provide high availability, but without Spanning Tree they
 - `show spanning-tree`
 - `show spanning-tree vlan 10`
 - `show interfaces status`
+
+## Tricks & Quick Recall
+- **STP / RSTP Trick**: Think of STP as *loop traffic control* — it keeps redundant cables plugged in for backup, while blocking extra paths (Altn BLK) so broadcast frames do not spin forever.
+- **Root Bridge & Port Roles**: Lower **Bridge ID** (Priority + MAC) wins Root; non-root switches pick the shortest path to Root (Root Port = FWD) and block redundant loop links (Altn BLK).
+- **Verify**: show spanning-tree, show spanning-tree vlan <id>.

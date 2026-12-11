@@ -50,3 +50,8 @@ Expected output: `show interfaces trunk` shows `Fa0/10` (on `Dist-Switch-1`) and
 - Which interfaces connect toward `WLC-HQ-01` and `AP-FL1-01` in this topology, and which VLANs are allowed on them?
 - Why is `spanning-tree portfast trunk` used on `Dist-Switch-1 Fa0/10`?
 - What should be checked first if native VLANs differ across a trunk link?
+
+## Tricks & Quick Recall
+- **WLC + AP Trunking Trick**: The switch port leading to a WLC/AP must carry the required VLANs cleanly (802.1Q trunk / matching native & allowed VLANs) so management and client WLAN VLANs reach their destinations.
+- **Control vs. Data Plane**: The **WLC** centralizes wireless management/policies while **APs** handle radio coverage (RF) and client associations.
+- **Verify**: show interfaces trunk, show cdp neighbors, show wlan summary (on WLC).

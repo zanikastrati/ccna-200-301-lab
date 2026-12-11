@@ -55,3 +55,8 @@ Expected output: `Dist-Switch-1` shows `Active` (`110 P`, `local`) for groups `1
 - Why do client devices in VLAN 10 use `192.168.10.1` instead of `192.168.10.2` or `192.168.10.3` as their default gateway?
 - What happens if `preempt` is disabled on `Dist-Switch-1` (`priority 110`) after `Dist-Switch-2` (`priority 100`) becomes `Active`?
 - Which interfaces and groups are verified in `show standby brief` across `Dist-Switch-1` and `Dist-Switch-2`?
+
+## Tricks & Quick Recall
+- **HSRP VIP Trick**: End hosts point their **Default Gateway** to the **Virtual IP (VIP)** (e.g. .1), never to a single physical/SVI IP — if the Active router drops, Standby takes over seamlessly.
+- **Priority & preempt Trick**: Higher priority (default 100) wins Active; add standby <grp> preempt so the preferred primary router reclaims Active after coming back online.
+- **Verify**: show standby brief.

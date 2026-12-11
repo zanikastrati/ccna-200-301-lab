@@ -78,3 +78,8 @@ Expected output: `show vlan brief` lists `10 STAFF`, `20 IT`, `30 GUEST` on `Acc
 - What happens when two connected switch ports are both set to `dynamic auto`?
 - Why is a native VLAN mismatch (for example, `20` on one side and `1` on the other) an issue on a trunk link?
 - What does `10 0030.a3d6.57ed STATIC Fa0/1` on `Access-Switch-1` indicate?
+
+## Tricks & Quick Recall
+- **Access vs. Trunk**: **Access** = *single-room key* (1 VLAN untagged for a host); **Trunk** = *multi-floor corridor* (802.1Q tags for multiple VLANs between switches/router/AP/WLC).
+- **Native VLAN Rule**: Both sides of a trunk must agree on the **Native VLAN** (untagged control/default VLAN on that trunk); mismatch causes alerts and potential VLAN leakage.
+- **Verify**: show vlan brief, show interfaces trunk, show interfaces <if> switchport.

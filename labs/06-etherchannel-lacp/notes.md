@@ -1,4 +1,4 @@
-﻿# Lab 06 — EtherChannel (LACP)
+# Lab 06 — EtherChannel (LACP)
 
 ## Why We Did This Lab
 Two separate links between switches cannot both forward traffic for the same VLAN without creating a loop unless bundled into an **EtherChannel**. Bundling links into a single logical `Port-channel` increases aggregate capacity, provides fast failover if one cable fails, and uses **LACP (`mode active`)** to negotiate link aggregation safely.
@@ -19,3 +19,8 @@ Two separate links between switches cannot both forward traffic for the same VLA
 - `show etherchannel summary`
 - `show interfaces port-channel 2`
 - `show vlan brief`
+
+## Tricks & Quick Recall
+- **EtherChannel Trick**: Bundles parallel physical links into **one logical pipe** (Port-channel / Po1, Po2) so STP treats them as a single link with combined bandwidth.
+- **LACP Modes (ctive / passive)**: ctive + active or ctive + passive negotiates LACP (passive + passive never starts negotiation). All member ports must match speed, duplex, trunk/access mode, and allowed/native VLANs.
+- **Verify**: show etherchannel summary, show interfaces port-channel <n>.

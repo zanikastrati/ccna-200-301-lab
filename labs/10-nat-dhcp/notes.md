@@ -49,3 +49,9 @@ Expected output: `show ip nat translations` displays active inside/outside trans
 - What role does `overload` play in `ip nat inside source list NAT_TRAFFIC interface GigabitEthernet0/1 overload`?
 - Why is `ip helper-address` needed when a DHCP client and DHCP server are in separate VLANs/subnets?
 - How do `show ip nat translations` and `show ip nat statistics` verify NAT operation?
+
+## Tricks & Quick Recall
+- **NAT / PAT (overload) Trick**: PAT is like a *company switchboard* — many internal private IPs share one outside IP by tracking unique **source ports**.
+- **Inside vs. Outside Direction**: ip nat inside faces the LAN, ip nat outside faces the WAN/ISP — mixing these up is the #1 NAT mistake.
+- **DHCP Relay (ip helper-address)**: Because DHCP discovery uses broadcasts, when the DHCP server is in another subnet/VLAN, configure ip helper-address <dhcp-server-ip> on the router/SVI gateway.
+- **Verify**: show ip nat translations, show ip nat statistics, show ip dhcp binding, show ip dhcp pool.

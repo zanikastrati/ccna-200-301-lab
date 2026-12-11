@@ -59,3 +59,8 @@ Expected output: `show ntp associations` shows `8.8.8.8` on `Dist-Switch-2` whil
 - Why is NTP time sync important when reviewing Syslog events across multiple devices?
 - How do `ip domain-lookup` and `ip name-server 8.8.8.8` work together on a Cisco device?
 - Why did `Dist-Switch-2` accept `snmp-server community LAB-RO` without `ro`/`rw`?
+
+## Tricks & Quick Recall
+- **4 Management Pillars**: **DNS (UDP/TCP 53)** = *name-to-IP lookup*, **NTP (UDP 123)** = *synced clocks* so logs tell the true timeline, **Syslog (UDP 514)** = *central log collector*, **SNMP (UDP 161/162)** = *device monitoring/traps*.
+- **Why NTP Matters for Security/Logs**: Without synced time across routers/switches, correlating Syslog events during an incident becomes guesswork.
+- **Verify**: show ntp status, show logging, show snmp.

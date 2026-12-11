@@ -1,4 +1,4 @@
-﻿# Lab 04 — VLANs, 802.1Q Trunking & DTP
+# Lab 04 — VLANs, 802.1Q Trunking & DTP
 
 ## Why We Did This Lab
 A single flat Layer 2 broadcast domain forces every host to process broadcast/unknown traffic from every other host and lacks departmental isolation. **VLANs** segment Layer 2 broadcast domains, **802.1Q trunks** carry multiple VLANs across inter-switch links over shared cabling, and checking **DTP** prevents unintended trunk negotiation or mismatched trunk states.
@@ -20,3 +20,8 @@ A single flat Layer 2 broadcast domain forces every host to process broadcast/un
 - `show interfaces <intf> switchport`
 - `show interfaces trunk`
 - `show vlan brief`
+
+## Tricks & Quick Recall
+- **Trunk & VLAN Discipline**: Always set explicit switchport mode trunk and switchport trunk allowed vlan instead of leaving ports to guess via DTP.
+- **Router-on-a-Stick / SVI Trick**: Inter-VLAN traffic needs a Layer 3 gateway per VLAN (subinterface with encapsulation dot1Q <id> or L3 interface Vlan<id>).
+- **Verify**: show interfaces trunk, show vlan brief, show ip interface brief.

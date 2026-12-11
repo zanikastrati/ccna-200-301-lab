@@ -50,3 +50,9 @@ Expected output: Interfaces show expected `up/up` status, `show cdp neighbors` c
 - Why did `show spanning-tree vlan 10` return `No spanning tree instance exists` on `Edge-Router`?
 - How do `show ip interface brief` and `show cdp neighbors` help separate a down/mismatched link from a routing or protocol issue?
 - Why is `write memory` important after completing configuration and troubleshooting steps?
+
+## Tricks & Quick Recall
+- **Bottom-Up Troubleshooting**: Start at Layer 1/2 (interface up/up, cable, VLAN/trunk, STP/LACP) before blaming Layer 3 (IP, OSPF), NAT, DNS, or ACLs.
+- **Prove with Real Traffic**: Never trust config text alone — test end-to-end with ping, 	raceroute, 
+slookup, and show counters (hits / 	ranslations).
+- **Verify**: show ip interface brief, show cdp neighbors, ping <ip>, 	raceroute <ip>.

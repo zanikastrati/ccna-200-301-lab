@@ -36,3 +36,11 @@ nslookup intranet.kompania.local
 1. Why did `nslookup intranet.kompania.local` fail on `PC-IT` even after adding the `A Record` on `Intranet-Server` (`192.168.20.10`)?
 2. Why did `ping -c 3 www.cisco.com` fail on `PC-IT`?
 3. Why does DNS resolution succeeding not guarantee HTTP/ICMP reachability on its own?
+
+## Tricks & Quick Recall
+- **Check Which DNS the Client Actually Uses**: Always run ipconfig /all first — a client can fail internal name resolution simply because it received or has an external DNS (8.8.8.8) instead of Intranet-Server (192.168.20.10).
+- **Name Resolution != Reachability**: Getting an IP from 
+slookup only proves DNS worked; ping / HTTP still depends on routing, gateways, NAT, and ACLs.
+- **Windows vs. Linux ping in PT**: Packet Tracer PC-PT uses ping -n <count> (not -c).
+- **Verify**: ipconfig /all, 
+slookup <name>, ping -n 3 <target>.

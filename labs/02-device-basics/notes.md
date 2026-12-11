@@ -59,3 +59,8 @@ Expected output: Displays the configured `hostname`, interface link/protocol sta
 - What does `ip routing` enable on `Dist-Switch-1` and `Dist-Switch-2`?
 - Why is `no switchport` used on `GigabitEthernet0/1` on `Dist-Switch-1` and `Dist-Switch-2`?
 - How does `running-config` show that `interface Vlan1` is administratively down?
+
+## Tricks & Quick Recall
+- **User EXEC (>) vs. Privileged EXEC (#) vs. Config ((config)#)**: > = *looking through the window*, enable (#) = *keys to inspect/save*, configure terminal ((config)#) = *changing the wiring*.
+- **Save Rule**: Running-config lives in *RAM* (olatile); if you forget write memory / copy running-config startup-config, a reboot wipes unsaved changes.
+- **Verify**: show running-config, show ip interface brief, write memory.

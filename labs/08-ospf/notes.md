@@ -66,3 +66,8 @@ Expected output: `show ip ospf neighbor` lists adjacencies in `FULL` / `FULL/DR`
 - Why was `no network 10.0.1.0 0.0.0.255 area 0` removed on `Dist-Switch-2`?
 - What effect does `passive-interface Vlan30` have on OSPF operation?
 - What is the default administrative distance of OSPF routes in Cisco IOS?
+
+## Tricks & Quick Recall
+- **OSPF Trick**: Link-state *live map/GPS* — routers exchange LSAs and build the shortest path tree (SPF) rather than blindly counting hops.
+- **Adjacency Checklist**: Neighbors only form FULL state if **Area ID**, **Hello/Dead timers**, **subnet mask/network type**, and **authentication** match.
+- **Verify**: show ip ospf neighbor, show ip route ospf, show ip protocols.
