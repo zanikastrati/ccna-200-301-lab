@@ -1,112 +1,100 @@
 # Lab 15 — Network Security Fundamentals & ACLs
 
 ## Problem Solved (Plain Analogy)
-Think of a company building where visitors (`PC GUEST`) can enter the lobby and use public internet/reception info, but cannot walk straight into server rooms or internal departments (`Intranet-Server` at `192.168.20.10`, `PC IT`, `PC STAFF`, `PC-HR`, `PC-SALES`). **Access Control Lists (ACLs)** act as security rules on routers/Layer 3 interfaces to allow intended traffic and block unauthorized paths.
+Think of a company office where visitors (`PC GUEST` on `192.168.30.2`) can get an IP via DHCP, reach their gateway (`192.168.30.1`), and access external internet (`8.8.8.8`), but cannot reach internal subnets (`192.168.10.11`, `192.168.20.52`) or `Intranet-Server` (`192.168.20.10`), while network administrators manage `Edge-Router`, `Dist-Switch-1`, and `Dist-Switch-2` over encrypted **SSH** with source-restricted **VTY** access.
 
 ## Theory
 - **Top-Down & First-Match Evaluation:** IOS evaluates ACL entries sequentially from top to bottom. The first matching statement (`permit` or `deny`) takes effect immediately.
 - **Implicit Deny Any:** Every ACL ends with an invisible `deny ip any any` rule. Any traffic that does not match an earlier `permit` is dropped.
 - **Wildcard Mask (`0` vs `255`):** `0` means the bit must match; `255` means ignore bit (`don't care`). For a `/24` subnet (`255.255.255.0`), the wildcard mask is `0.0.0.255`.
 - **Standard vs Extended ACL:**
-  - **Standard ACL (`1-99`, `1300-1999`, or named):** Matches **source IP only**; place **closest to the destination**.
+  - **Standard ACL (`1-99`, `1300-1999`, or named):** Matches **source IP only**; place **closest to the destination** or on `line vty` (`access-class ... in`).
   - **Extended ACL (`100-199`, `2000-2699`, or named):** Matches **protocol**, **source IP/subnet**, **destination IP/subnet**, and **ports/ICMP**; place **closest to the source**.
-- **Direction (`in` vs `out`):** `in` filters packets entering the interface from the attached segment; `out` filters packets exiting the interface toward the attached segment.
+- **Data Plane vs Management Plane:** Interface ACLs (`ip access-group`) filter forwarded traffic, whereas `line vty 0 4` with `transport input ssh`, `login local`, and `access-class ... in` protects administrative remote access.
 
-## Topology & Security Policy Baseline
-- **Internal Server (`Intranet-Server`):** `192.168.20.10` (reachable by authorized internal segments such as IT/Staff/HR/Sales, blocked from Guest).
-- **Guest Segment (`PC GUEST`):** Assumed `192.168.30.0/24` (adjust the subnet/interface to match your Packet Tracer addressing). Isolated from internal RFC1918/corporate subnets while permitting DNS (`UDP/TCP 53`) and outbound web (`TCP 80/443`) as needed.
-- **Router / L3 Gateway:** Apply ACLs on the appropriate router interface or SVI facing the Guest/internal traffic path, and apply basic device hardening on IOS devices.
+## Verified Topology & Lab Credentials
+- **Verified IP Addressing:**
+  - `PC GUEST` (Guest segment): `192.168.30.2` (Gateway/VIP: `192.168.30.1`).
+  - Internal host examples: `192.168.10.11`, `192.168.20.52`, and `Intranet-Server` at `192.168.20.10`.
+  - `Edge-Router`: `Gi0/0` = `10.0.0.2/30`, `Gi0/1` = `10.0.1.2/30`, `Gi0/2` = `8.8.8.1/24` (external test target `8.8.8.8`).
+  - `Dist-Switch-1` & `Dist-Switch-2`: `GUEST_ISOLATION` applied (`ip access-group GUEST_ISOLATION in`) allowing DHCP (`bootps`), gateway (`192.168.30.1`), and permitted traffic while blocking RFC1918 private spaces (`192.168.0.0/16`, `10.0.0.0/8`, `172.16.0.0/12`).
+- **Lab 15 Credentials (Lab Environment Reference):**
+  - `Edge-Router`: `enable secret` = `EdgeLab#2026` | `username admin` (priv 15) = `EdgeAdmin#2026`
+  - `Dist-Switch-1`: `enable secret` = `Dsw1Lab#2026` | `username admin` (priv 15) = `Dsw1Admin#2026`
+  - `Dist-Switch-2`: `enable secret` = `Dsw2Lab#2026` | `username admin` (priv 15) = `Dsw2Admin#2026`
 
 ## Configuration
 
-### 1. Basic Device Security Hardening (IOS)
+### 1. Device Hardening & VTY/SSH Protection (`Edge-Router`, `Dist-Switch-1`, `Dist-Switch-2`)
 ```cisco
-configure terminal
-service password-encryption
-enable secret StrongLabSecret123!
+en
+conf t
+ser pass
+enable secret <DeviceSecret>
 banner login ^C
-AUTHORIZED ACCESS ONLY - Unauthorized access is monitored and logged.
+AUTHORIZED ACCESS ONLY - Monitored lab device.
 ^C
 ip domain-name lab.local
-crypto key generate rsa modulus 2048
-username admin privilege 15 secret AdminSshPass123!
+crypto key generate rsa
+username admin privilege 15 secret <AdminSecret>
+!
+ip access-list standard VTY-MGMT-ONLY
+ permit 192.168.20.0 0.0.0.255
+ permit 192.168.10.0 0.0.0.255
+ deny any
+exit
+!
 line vty 0 4
  transport input ssh
  login local
+ access-class VTY-MGMT-ONLY in
  exec-timeout 10 0
 exit
-end
+do wr
 ```
 
-### 2. Named Extended ACL — Isolate Guest from Internal Subnets (`GUEST-ISOLATION`)
-Adjust `192.168.30.0 0.0.0.255` and internal networks (`192.168.10.0/24`, `192.168.20.0/24`) to match your exact lab IP plan:
+### 2. Verified Guest Isolation ACL (`GUEST_ISOLATION` on `Dist-Switch-1` & `Dist-Switch-2`)
 ```cisco
-configure terminal
-ip access-list extended GUEST-ISOLATION
- remark Block Guest from Intranet-Server and internal subnets
- deny ip 192.168.30.0 0.0.0.255 host 192.168.20.10 log
- deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255 log
- deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255 log
- remark Allow Guest DNS and web traffic out to Internet/external services
- permit udp 192.168.30.0 0.0.0.255 any eq 53
- permit tcp 192.168.30.0 0.0.0.255 any eq 53
- permit tcp 192.168.30.0 0.0.0.255 any eq 80
- permit tcp 192.168.30.0 0.0.0.255 any eq 443
- permit icmp 192.168.30.0 0.0.0.255 any echo-reply
- exit
-!
-! Example application on the Guest-facing interface/subinterface (verify your exact interface name)
-interface GigabitEthernet0/1.30
- ip access-group GUEST-ISOLATION in
-exit
-end
-```
-
-### 3. Named Standard ACL — Restrict VTY / Management Access (`MGMT-ACCESS`)
-```cisco
-configure terminal
-ip access-list standard MGMT-ACCESS
- remark Allow management only from IT subnet (192.168.20.0/24)
- permit 192.168.20.0 0.0.0.255
- deny any log
-exit
-line vty 0 4
- access-class MGMT-ACCESS in
-exit
-end
+ip access-list extended GUEST_ISOLATION
+ permit udp any any eq bootps
+ permit ip 192.168.30.0 0.0.0.255 host 192.168.30.1
+ deny ip 192.168.30.0 0.0.0.255 192.168.0.0 0.255.255.255
+ deny ip 192.168.30.0 0.0.0.255 10.0.0.0 0.255.255.255
+ deny ip 192.168.30.0 0.0.0.255 172.16.0.0 0.15.255.255
+ permit ip 192.168.30.0 0.0.0.255 any
 ```
 
 ## Verification
-Run these commands in IOS and on endpoints to prove the policy works:
 ```cisco
 show access-lists
-show ip interface
-show running-config | section access-list|line vty
-write memory
+show running-config | section line vty
 ```
-On endpoints (Packet Tracer `PC-PT`):
+From `PC GUEST` (`192.168.30.2`):
 ```text
+ping -n 3 192.168.10.11
+ping -n 3 192.168.20.52
 ping -n 3 192.168.20.10
+ping 8.8.8.8
 ```
-- **Expected result from `PC GUEST` to `192.168.20.10`:** Blocked / unreachable, and match counters increment under `GUEST-ISOLATION` in `show access-lists`.
-- **Expected result from authorized internal host (`PC-IT` / `PC STAFF`):** Reachable (`Reply from 192.168.20.10`).
+- **Observed Result:** Pings to `192.168.10.11`, `192.168.20.52`, and `192.168.20.10` return `Destination host unreachable` (100% loss) and increment `GUEST_ISOLATION` deny counters; `ping 8.8.8.8` succeeds.
 
 ## Issues Encountered & Resolution
-- **Locking Yourself Out of VTY/Management:** Always verify your own management IP is permitted before applying `access-class ... in` on `line vty`.
-- **Wrong Direction (`in` vs `out`) or Missing `permit`:** Remember the implicit `deny all` at the end of an ACL; if DNS (`port 53`) is blocked on Guest, name resolution fails even when routing exists.
+- **Check Existing ACLs Before Rebuilding:** `GUEST_ISOLATION` was already present and active on `Dist-Switch-1` and `Dist-Switch-2`, so we preserved it and added management hardening (`SSH` + `VTY-MGMT-ONLY`).
+- **Interactive `crypto key generate rsa` & Standard ACL `deny any`:** In this IOS/Packet Tracer image, run `crypto key generate rsa` without `modulus 2048` on the same line (enter modulus when prompted), and use `deny any` (without `log`) inside `ip access-list standard`.
+- **Command Context (`(config)#` vs `(config-std-nacl)#`):** ACL entries (`permit`/`deny`) must be entered inside the ACL sub-configuration prompt, not global `(config)#`.
 
 ## Exam Key Takeaways
-- Standard ACLs filter **source IP only** (place near destination); Extended ACLs filter **protocol, source, destination, and ports** (place near source).
+- Standard ACLs filter **source IP only**; Extended ACLs filter **protocol, source, destination, and ports**.
 - ACLs process statements **top-down** with **first match** and an **implicit deny any** at the end.
-- Editing a numbered ACL in place can be tricky; **named ACLs** allow sequence numbers (`10`, `20`, ...) for clean insertion or removal.
+- Protecting `line vty 0 4` requires `transport input ssh`, `login local`, and a valid `access-class ... in` that permits your management subnet.
 
 ## Tricks & Quick Recall
-- **Top-Down + Implicit Deny**: ACLs are read **line by line from top to bottom** — first match wins, and there is always an invisible `deny ip any any` at the very end.
-- **Placement Rule**: Put **Standard ACLs** close to the *destination* (they only check source IP) and **Extended ACLs** close to the *source* (they filter source, destination, protocol, and port).
-- **Wildcard Trick**: `0` = *must match*, `255` = *don't care* (`0.0.0.255` matches the last octet freely for a `/24`).
-- **Verify**: `show access-lists`, `show ip interface <if>`.
+1. **Kontrollo para se të konfiguroni:** Shiko `show access-lists` dhe testo nga `PC GUEST` (`192.168.30.2`) — izolimi i Guest mund të jetë aktiv qysh më herët, prandaj verifikimi i parë shmang dublimin.
+2. **Data Plane vs. Management Plane:** `GUEST_ISOLATION` filtron trafikun e përdoruesve në ndërfaqe, ndërsa `SSH` + `access-class` te `line vty 0 4` mbron hyrjen administrative në pajisje.
+3. **Konteksti i prompt-it dhe komandat IOS:** Kontrollo gjithmonë `(config)#` vs `(config-std-nacl)#`; përdor `crypto key generate rsa` në mënyrë interaktive dhe `deny any` pa `log` në standard ACL kur imazhi e kërkon kështu.
+4. **Simetri mes pajisjeve:** `Dist-Switch-1` dhe `Dist-Switch-2` duhet të kenë të njëjtat rregulla menaxhimi (`VTY-MGMT-ONLY` me `deny any`) që failover-i të mos ulë sigurinë.
 
 ## Self-Check Questions
-1. Why should an Extended ACL generally be placed closer to the source while a Standard ACL is placed closer to the destination?
-2. What happens to traffic that does not match any `permit` or `deny` line in an ACL?
-3. How do you confirm via IOS CLI that a `deny` rule in `GUEST-ISOLATION` is actively dropping traffic?
+1. Why is `GUEST_ISOLATION` on `Dist-Switch-1/2` combined with `VTY-MGMT-ONLY` on `line vty 0 4` across `Edge-Router`, `Dist-Switch-1`, and `Dist-Switch-2`?
+2. What happens if `deny any` is missing or if your management subnet is omitted from `VTY-MGMT-ONLY` before `access-class VTY-MGMT-ONLY in` is applied?
+3. How do you verify in `show access-lists` that Guest traffic to private subnets (`192.168.0.0/16`) is being matched and blocked?

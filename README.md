@@ -57,6 +57,24 @@ Full port, VLAN, LACP, RSTP, and addressing breakdown is maintained in [`topolog
 
 ---
 
+## Common Cisco CLI Shortcuts & Quick Reference
+
+| Shkurtesa CLI | Komanda e plotë | Ku përdoret / Çfarë bën |
+| :--- | :--- | :--- |
+| `en` | `enable` | Kalon nga User EXEC (`>`) në Privileged EXEC (`#`). |
+| `conf t` | `configure terminal` | Hyn në Global Configuration mode (`(config)#`). |
+| `ser pass` | `service password-encryption` | Enkripton fjalëkalimet `type 0` në konfigurim (`type 7`). |
+| `int <if>` | `interface <interface>` | Hyn në konfigurimin e një ndërfaqeje, VLAN/SVI ose `Port-channel`. |
+| `ip add <ip> <mask>` | `ip address <ip> <mask>` | Cakton adresën IP dhe subnet mask në një ndërfaqe/SVI. |
+| `no sh` | `no shutdown` | Aktivizon një ndërfaqe ose SVI të fikur (`administratively down`). |
+| `do <cmd>` | Ekzekuton komandë `#` nga `(config)` | Zbaton `show` ose `write` pa dalë nga modaliteti i konfigurimit. |
+| `wr` | `write memory` | Ruan `running-config` në `startup-config` (NVRAM). |
+| `sh ip int br` | `show ip interface brief` | Kontrollon shpejt statusin `up/up` dhe IP-të e ndërfaqeve. |
+| `sh access-lists` | `show access-lists` | Shfaq rregullat e ACL-ve dhe numëruesit e përputhjeve (`matches`). |
+| `sh run \| sec <txt>` | `show running-config \| section <txt>` | Filtron seksione specifike të konfigurimit (p.sh. `line vty` ose `access-list`). |
+
+---
+
 ## Labs Index (Lab 01 – Lab 14)
 
 | # | Lab Topic | Direct File |
