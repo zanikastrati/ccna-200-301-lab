@@ -17,11 +17,47 @@ When verifying physical or logical links, Port-channel bundles, or device manage
 - Discovered LLDP Links: Dist-Switch-2 sh lldp nei shows Dist-Switch-1 over Po1 (Fa0/1, Fa0/2).
 
 ## Full CLI Configuration
-### CDP & LLDP on Dist-Switch-1 & Dist-Switch-2
-en -> conf t -> cdp run -> lldp run -> exit -> sh cdp nei -> sh cdp nei detail -> sh lldp nei -> wr
+### Edge-Router (enable secret: EdgeLab#2026 | admin priv 15: EdgeAdmin#2026)
+```cisco
+en
+conf t
+snmp-server community LabRO#2026 RO
+exit
+sh run | inc snmp-server
+wr
+```
 
-### SNMP Read-Only on Edge-Router, Dist-Switch-1 & Dist-Switch-2
-en -> conf t -> snmp-server community LabRO#2026 RO -> exit -> sh run | inc snmp-server -> wr
+### Dist-Switch-1 (enable secret: Dsw1Lab#2026 | admin priv 15: Dsw1Admin#2026)
+```cisco
+en
+conf t
+cdp run
+lldp run
+snmp-server community LabRO#2026 RO
+exit
+sh cdp nei
+sh cdp nei detail
+sh lldp nei
+sh run | inc snmp-server
+wr
+```
+
+### Dist-Switch-2 (enable secret: Dsw2Lab#2026 | admin priv 15: Dsw2Admin#2026)
+```cisco
+en
+conf t
+cdp run
+lldp run
+snmp-server community LabRO#2026 RO
+no snmp-server community LAB-RO RW
+no snmp-server community LAB-RW RW
+exit
+sh cdp nei
+sh cdp nei detail
+sh lldp nei
+sh run | inc snmp-server
+wr
+```
 
 ## Tricks & Quick Recall
 1. Use sh cdp nei detail to Confirm IPs & Port-Channels: Reveals peer IPs (10.0.0.2, 10.0.1.2, 192.168.10.2, 192.168.10.3) and Po1/Po2 member links.
