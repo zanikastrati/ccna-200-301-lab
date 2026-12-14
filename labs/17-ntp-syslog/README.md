@@ -25,3 +25,53 @@ When troubleshooting across Edge-Router, Dist-Switch-1, and Dist-Switch-2, unsyn
 3. Timezone Offset Matters: UTC 0 0 shows the exact clock set value, whereas CET 1 0 adds +1 hour.
 4. Association Flags (~, +, *): ~ = configured, + = candidate, * = active sys.peer.
 5. Keep Log Syntax Minimal in Packet Tracer: Use service timestamps log datetime msec and logging buffered 16384.
+
+## Full CLI Configuration
+### Edge-Router (enable secret: EdgeLab#2026 | admin priv 15: EdgeAdmin#2026)
+```cisco
+en
+conf t
+service timestamps log datetime msec
+clock timezone UTC 0 0
+ntp master 3
+logging buffered 16384
+logging console
+exit
+clock set 00:21:00 15 Dec 2026
+sh clock
+wr
+```
+
+### Dist-Switch-1 (enable secret: Dsw1Lab#2026 | admin priv 15: Dsw1Admin#2026)
+```cisco
+en
+conf t
+service timestamps log datetime msec
+clock timezone UTC 0 0
+ntp server 10.0.0.2
+ntp server 10.0.1.2
+logging buffered 16384
+exit
+clock set 00:21:00 15 Dec 2026
+sh ntp associations
+sh ntp status
+sh clock
+wr
+```
+
+### Dist-Switch-2 (enable secret: Dsw2Lab#2026 | admin priv 15: Dsw2Admin#2026)
+```cisco
+en
+conf t
+service timestamps log datetime msec
+clock timezone UTC 0 0
+ntp server 10.0.0.2
+ntp server 10.0.1.2
+logging buffered 16384
+exit
+clock set 00:21:00 15 Dec 2026
+sh ntp associations
+sh ntp status
+sh clock
+wr
+```
