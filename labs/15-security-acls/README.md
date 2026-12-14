@@ -89,10 +89,12 @@ ping 8.8.8.8
 - Protecting `line vty 0 4` requires `transport input ssh`, `login local`, and a valid `access-class ... in` that permits your management subnet.
 
 ## Tricks & Quick Recall
-1. **Kontrollo para se të konfiguroni:** Shiko `show access-lists` dhe testo nga `PC GUEST` (`192.168.30.2`) — izolimi i Guest mund të jetë aktiv qysh më herët, prandaj verifikimi i parë shmang dublimin.
-2. **Data Plane vs. Management Plane:** `GUEST_ISOLATION` filtron trafikun e përdoruesve në ndërfaqe, ndërsa `SSH` + `access-class` te `line vty 0 4` mbron hyrjen administrative në pajisje.
-3. **Konteksti i prompt-it dhe komandat IOS:** Kontrollo gjithmonë `(config)#` vs `(config-std-nacl)#`; përdor `crypto key generate rsa` në mënyrë interaktive dhe `deny any` pa `log` në standard ACL kur imazhi e kërkon kështu.
-4. **Simetri mes pajisjeve:** `Dist-Switch-1` dhe `Dist-Switch-2` duhet të kenë të njëjtat rregulla menaxhimi (`VTY-MGMT-ONLY` me `deny any`) që failover-i të mos ulë sigurinë.
+1. **Verify Before Rebuilding:** Always inspect `show access-lists` and test from `PC GUEST` (`192.168.30.2`) first — Guest isolation may already be active from an earlier lab, preventing duplicate rules.
+2. **VTY = 5 Virtual Doors from the Network:** `line vty 0 4` covers 5 concurrent remote IP sessions (`0` through `4`), whereas `console 0` is direct physical cable access.
+3. **SSH vs. Telnet (`transport input ssh`):** `transport input ssh` disables cleartext `Telnet` (which exposes credentials and commands on the wire) and enforces encrypted SSH sessions.
+4. **`login local` + `privilege 15`:** `login local` authenticates users against local `username` entries, while `privilege 15` grants full administrative command access.
+5. **`access-class ... in` vs. `ip access-group`:** `access-class ... in` filters which source IPs can open a VTY management session to the device, whereas `ip access-group` filters transit traffic across an interface.
+6. **Symmetry Across Distribution Switches (`exec-timeout 10 0` & `do wr`):** Keep identical `VTY-MGMT-ONLY` ACLs (including explicit `deny any`) on both `Dist-Switch-1` and `Dist-Switch-2`; `exec-timeout 10 0` closes idle sessions after 10 minutes, and `do wr` saves `running-config` to NVRAM without leaving configuration mode.
 
 ## Self-Check Questions
 1. Why is `GUEST_ISOLATION` on `Dist-Switch-1/2` combined with `VTY-MGMT-ONLY` on `line vty 0 4` across `Edge-Router`, `Dist-Switch-1`, and `Dist-Switch-2`?
