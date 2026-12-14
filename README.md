@@ -75,3 +75,4 @@ Full port, VLAN, LACP, RSTP, and addressing breakdown is maintained in [`topolog
 | **12** | Network Verification & Troubleshooting | [labs/12-network-verification-troubleshooting/notes.md](labs/12-network-verification-troubleshooting/notes.md) |
 | **13** | Network Management (DNS, NTP, Syslog & SNMP) | [labs/13-network-management-ntp-syslog-dns/notes.md](labs/13-network-management-ntp-syslog-dns/notes.md) |
 | **14** | DNS Server (Internal vs. External & DHCP Alignment) | [labs/14-dns-server/README.md](labs/14-dns-server/README.md) |
+| **15** | Network Security Fundamentals & ACLs | [labs/15-security-acls/README.md](labs/15-security-acls/README.md) |
