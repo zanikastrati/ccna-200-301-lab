@@ -97,3 +97,4 @@ Full port, VLAN, LACP, RSTP, and addressing breakdown is maintained in [`topolog
 | **17** | NTP Time Synchronization & Syslog Logging | [labs/17-ntp-syslog/README.md](labs/17-ntp-syslog/README.md) |
 | **18** | CDP, LLDP & SNMP Neighbor Discovery and Monitoring | [labs/18-cdp-lldp-snmp/README.md](labs/18-cdp-lldp-snmp/README.md) |
 | **19** | GRE Tunnel, WAN/VPN Concepts & QoS Basics | [labs/19-gre-tunnel-wan-qos-basics/README.md](labs/19-gre-tunnel-wan-qos-basics/README.md) |
+| **20** | Network Programmability, JSON/YAML, REST APIs & Automation | [labs/20-network-programmability-apis-automation/README.md](labs/20-network-programmability-apis-automation/README.md) |

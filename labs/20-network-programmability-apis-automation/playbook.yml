@@ -1,0 +1,13 @@
+---
+- name: Lab 20 - Verify and Document Lab Devices
+  hosts: lab_devices
+  gather_facts: false
+  vars:
+    lab_name: Network Programmability, APIs & Automation
+  tasks:
+    - name: Show target lab nodes
+      ansible.builtin.debug:
+        msg:
+          - 'Edge-Router (10.0.0.2) - Tunnel0 & QoS'
+          - 'Dist-Switch-1 (192.168.10.2) - LACP / RSTP / HSRP'
+          - 'Dist-Switch-2 (192.168.10.3) - LACP / RSTP / HSRP'

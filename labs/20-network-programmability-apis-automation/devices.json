@@ -1,0 +1,24 @@
+{
+  "lab": "Lab 20 - Network Programmability, APIs & Automation",
+  "devices": [
+    {
+      "hostname": "Edge-Router",
+      "mgmt_ip": "10.0.0.2",
+      "role": "edge",
+      "tunnel": "Tunnel0",
+      "qos_policy": "PM-LAB-19-QOS"
+    },
+    {
+      "hostname": "Dist-Switch-1",
+      "mgmt_ip": "192.168.10.2",
+      "role": "distribution",
+      "protocols": ["LACP", "RSTP", "HSRP"]
+    },
+    {
+      "hostname": "Dist-Switch-2",
+      "mgmt_ip": "192.168.10.3",
+      "role": "distribution",
+      "protocols": ["LACP", "RSTP", "HSRP"]
+    }
+  ]
+}
