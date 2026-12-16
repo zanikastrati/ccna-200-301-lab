@@ -8,7 +8,7 @@ Repository: zanikastrati/ccna-200-301-lab
 
 ## 2. Network Access
 - [Lab 03 — VLANs & 802.1Q Trunking Foundations](labs/03-vlan-trunk-dtp/README.md)
-- [Lab 04 — DTP Modes, Native/Allowed VLANs & Trunk Tuning](labs/04-vlan-trunk-dtp/README.md)
+- [Lab 04 — DTP Modes, Native/Allowed VLANs & Trunk Tuning](labs/03-vlan-trunk-dtp/README.md)
 - [Lab 11 — Wireless LAN (WLC, AP & WPA2/WPA3 Security)](labs/11-wireless-lan-wlc-ap/README.md)
 
 ## 3. IP Connectivity
