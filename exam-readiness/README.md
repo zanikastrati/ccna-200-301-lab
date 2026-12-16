@@ -1,18 +1,23 @@
-# CCNA 200-301 — Exam Simulation & Common Traps
+# CCNA 200-301 v1.1 — Exam Simulation & Common Traps
 
-Reference material saved outside labs/ for quick exam review alongside Labs 01-21.
+## Core Simulation Questions & Answers (5/5 Verified)
+- Q1 (GRE Tunnel & WAN Security): B — GRE encapsulates over IP without encryption; pair with IPsec over untrusted WAN links.
+- Q2 (QoS Pipeline): B — Classification and Marking (ACLs, class-maps, DSCP) identify and mark priority traffic such as VoIP before queuing/shaping/policing.
+- Q3 (802.1Q Trunking): B — Mismatched Native VLANs on a trunk trigger warnings and risk misdirecting untagged frames.
+- Q4 (REST APIs): C — HTTP GET retrieves data without altering state; 200 OK indicates success.
+- Q5 (Cloud & AI/ML in Networking): B — AI/ML analyzes telemetry, logs, and baselines for anomaly detection and faster troubleshooting alongside core networking.
 
-## 1. Exam Simulation (5/5 Verified)
-- Q1 (GRE Tunnel & WAN Security): B — GRE encapsulates traffic over IP without encryption; use IPsec (such as GRE over IPsec) for confidentiality and integrity over untrusted WAN links.
-- Q2 (QoS Pipeline): B — Classification and Marking (ACLs, class-maps, DSCP) identify and mark priority traffic such as VoIP before queuing, shaping, or policing.
-- Q3 (802.1Q Trunking): B — Mismatched Native VLANs on a trunk trigger warnings and can misdirect untagged frames across VLANs.
-- Q4 (REST APIs): C — HTTP GET retrieves data without altering state, and 200 OK indicates a successful response.
-- Q5 (Cloud & AI/ML in Networking): B — AI/ML analyzes telemetry, logs, and baselines to spot anomalies and speed up troubleshooting, complementing core networking fundamentals.
+## Additional Exam Simulation Questions
+- Q6 (Floating Static Route): To make a static route act as a backup to OSPF (AD 110), configure a higher Administrative Distance (e.g., 125) on the floating static route.
+- Q7 (HSRP Preemption): Without standby preempt, a higher-priority router returning after a failure will not automatically reclaim Active role from the current Active router.
+- Q8 (DHCP Snooping & DAI): DHCP Snooping distinguishes trusted vs. untrusted ports against rogue DHCP servers; DAI validates ARP packets against the DHCP snooping binding table and requires trusted uplinks/trunks.
+- Q9 (TACACS+ vs RADIUS): TACACS+ uses TCP (port 49) with full packet encryption and granular command/exec authorization; RADIUS uses UDP (1812/1813) and is standard for 802.1X/WLAN/access.
+- Q10 (WPA3 vs WPA2): WPA3 replaces PSK with SAE for stronger password exchange security alongside AES/CCMP and management frame protection.
 
-## 2. High-Frequency CCNA 200-301 Traps
-- STP & LACP EtherChannel: Never enable Portfast on switch-to-switch or hub links; keep speed, duplex, switchport mode, allowed VLANs, and native VLAN aligned across LACP bundle members.
-- OSPF Adjacencies: Mismatched Hello/Dead timers, Area ID, subnet mask (on broadcast/point-to-point links), or authentication prevent reaching Full state.
-- ACLs: Evaluated top-down with first match winning and an implicit deny all at the end; place Standard ACLs near destination and Extended ACLs near source.
-- NAT/PAT & DHCP Relay: Verify inside/outside interfaces and matching ACLs for PAT; place ip helper-address on the gateway interface or SVI for cross-subnet DHCP.
-- IPv6 & Wireless: IPv6 uses NDP/ICMPv6 instead of ARP and auto-generates fe80::/10 link-local addresses; 2.4 GHz has non-overlapping channels 1, 6, 11 (20 MHz) with wider range and more interference than 5 GHz.
-- Automation, Cloud & AI: YAML requires spaces (no tabs); Northbound APIs connect applications/controllers while Southbound connects controllers to devices; AI/ML aids telemetry and anomaly detection without replacing core network or security design.
+## High-Frequency CCNA 200-301 Traps
+- STP & LACP: Never enable Portfast on switch-to-switch links; keep speed, duplex, mode, allowed VLANs, and native VLAN aligned across LACP members.
+- OSPF: Mismatched Hello/Dead timers, Area ID, subnet mask, or authentication block Full adjacency.
+- ACLs: Evaluated top-down with first-match and implicit deny all at the end; Standard near destination, Extended near source.
+- NAT/PAT: Double-check inside/outside interfaces and matching ACLs; ip helper-address sits on the gateway interface/SVI.
+- IPv6 & Wireless: IPv6 uses NDP/ICMPv6 (no ARP) and fe80::/10 link-local; 2.4 GHz uses non-overlapping channels 1, 6, 11 (20 MHz) vs. 5 GHz higher throughput/shorter range.
+- Automation, Cloud & AI: YAML uses spaces (no tabs); Northbound vs. Southbound APIs; AI/ML assists telemetry and anomaly detection without replacing core networking fundamentals.
