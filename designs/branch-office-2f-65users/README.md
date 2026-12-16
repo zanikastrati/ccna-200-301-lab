@@ -39,3 +39,13 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 - PC-F1-DATA -> 10.65.254.1: 0% loss (4/4)
 - PC-F1-DATA -> 10.65.99.11: 0% loss (4/4)
 - HSRP & SSH/ACL/Port Security: Verified Active/Standby states, RSA 2048 SSHv2 enablement, VTY ACL application on BR-DSW1/2, and sticky port security on BR-ASW1/2 Fa0/1 and Fa0/6.
+
+### Distribution Layer Interconnects (`BR-DSW1` <-> `BR-DSW2`)
+
+- **Active Physical Links (Retained):**
+  - `BR-DSW1 Gig0/2` <-> `BR-DSW2 Gig0/2`: Primary Gigabit 802.1Q trunk (`cost 4`, `FWD` for allowed VLANs `10,20,30,40,50,99,254`).
+  - `BR-DSW1 Fa0/2` <-> `BR-DSW2 Fa0/3`: Secondary FastEthernet 802.1Q trunk (`cost 19`, loop-free under STP as backup path).
+- **EtherChannel / LACP Status:**
+  - Attempted LACP group `Po1` on `Fa0/2` was removed (`no channel-group`, `0` channel-groups active) after verifying asymmetric port mapping (`Fa0/2` on `BR-DSW1` connected to `Fa0/3` on `BR-DSW2`) and mixed link speeds (`Gig0/2` vs `Fa0/2`/`Fa0/3`).
+- **Verification & State:**
+  - Trunking verified via `show interfaces trunk` and STP state via `show spanning-tree vlan 10`; running configurations saved to NVRAM (`write memory`) on both distribution switches.
