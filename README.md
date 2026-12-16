@@ -96,3 +96,4 @@ Full port, VLAN, LACP, RSTP, and addressing breakdown is maintained in [`topolog
 | **16** | Layer 2 Security (Port Security, DHCP Snooping & DAI) | [labs/16-layer2-security/README.md](labs/16-layer2-security/README.md) |
 | **17** | NTP Time Synchronization & Syslog Logging | [labs/17-ntp-syslog/README.md](labs/17-ntp-syslog/README.md) |
 | **18** | CDP, LLDP & SNMP Neighbor Discovery and Monitoring | [labs/18-cdp-lldp-snmp/README.md](labs/18-cdp-lldp-snmp/README.md) |
+| **19** | GRE Tunnel, WAN/VPN Concepts & QoS Basics | [labs/19-gre-tunnel-wan-qos-basics/README.md](labs/19-gre-tunnel-wan-qos-basics/README.md) |
