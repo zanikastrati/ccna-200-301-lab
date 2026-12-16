@@ -29,3 +29,13 @@ Repository: zanikastrati/ccna-200-301-lab
 ## Exam Readiness & Architecture Designs
 - [CCNA 200-301 Exam Simulation & Common Traps](exam-readiness/README.md)
 - [Branch Office Design — 2 Floors, 65 Users](designs/branch-office-2f-65users/README.md)
+
+## Branch-2F — L2 Security & VLAN 99 DHCP
+
+### Topology & Path
+- PC-F2-MGMT -> BR-ASW2 (Fa0/6 access VLAN 99, sticky MAC 0090.0C4E.5D86) -> BR-ASW2 (Gig0/2 trunk) -> BR-DSW2 (Fa0/5 trunk) -> BR-DSW1 (SVI Vlan99 10.65.99.2, ip helper-address 10.65.254.1) -> BR-RTR (Gi0/0/0 10.65.254.1, DHCP pool 10.65.99.0/24)
+
+### Changes & Fixes Applied
+- Verified 802.1Q trunking (10,20,30,40,50,99,254), STP forwarding on VLAN 99 (Fa0/3, Fa0/5, Gi0/2 on BR-DSW1; Fa0/2 Altn BLK), port-security sticky MAC 0090.0C4E.5D86 on BR-ASW2 Fa0/6, DHCP Snooping, and DAI with trusted uplinks.
+- Configured DHCP pool for 10.65.99.0/24 (excluded 10.65.99.1-10.65.99.10, default-router 10.65.99.1, dns-server 8.8.8.8) on BR-RTR and ip helper-address 10.65.254.1 on BR-DSW1 interface Vlan99.
+- Verified PC-F2-MGMT lease (10.65.99.12/24, gateway 10.65.99.1, DNS 8.8.8.8), DHCP Snooping binding, DAI statistics, and saved configs with write memory.
