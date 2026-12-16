@@ -49,3 +49,20 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
   - Attempted LACP group `Po1` on `Fa0/2` was removed (`no channel-group`, `0` channel-groups active) after verifying asymmetric port mapping (`Fa0/2` on `BR-DSW1` connected to `Fa0/3` on `BR-DSW2`) and mixed link speeds (`Gig0/2` vs `Fa0/2`/`Fa0/3`).
 - **Verification & State:**
   - Trunking verified via `show interfaces trunk` and STP state via `show spanning-tree vlan 10`; running configurations saved to NVRAM (`write memory`) on both distribution switches.
+
+## Branch-2F — L2 Security, VLAN 99 DHCP & Verification
+
+### Topology & Path
+- **Client:** `PC-F2-MGMT` -> `BR-ASW2` (`Fa0/6`, access VLAN `99`, sticky MAC `0090.0C4E.5D86`)
+- **Uplinks:** `BR-ASW2` (`Gig0/2` trunk) -> `BR-DSW2` (`Fa0/5` trunk) -> `BR-DSW1` (`SVI Vlan99` `10.65.99.2/24`, `ip helper-address 10.65.254.1`) -> `BR-RTR` (`Gi0/0/0` `10.65.254.1/24`, DHCP pool `10.65.99.0/24`)
+- **IP Lease:** `PC-F2-MGMT` (`ipconfig /release` -> `ipconfig /renew`) obtained `10.65.99.12/24`, gateway `10.65.99.1`, DNS `8.8.8.8`.
+
+### Key Configurations & L2 Security
+- **DHCP Pool (`BR-RTR`):** Excluded `10.65.99.1`–`10.65.99.10`, configured pool for `10.65.99.0/24` with `default-router 10.65.99.1` and `dns-server 8.8.8.8`.
+- **Relay & SVI (`BR-DSW1`):** Enabled `ip routing` and `ip helper-address 10.65.254.1` on `interface Vlan99`.
+- **Trunks, STP, DHCP Snooping & DAI:** Verified 802.1Q trunks (`10,20,30,40,50,99,254`), STP VLAN 99 states (`Fa0/3`, `Fa0/5`, `Gi0/2` forwarding on `BR-DSW1`; `Fa0/2` `Altn BLK`), sticky MAC `0090.0C4E.5D86` on `BR-ASW2` `Fa0/6`, DHCP Snooping bindings, DAI statistics, and saved with `write memory`.
+
+### Tips & Tricks
+- Always mark infrastructure/uplink ports as trusted for **DHCP Snooping** and **DAI** so DHCP replies and legitimate ARP traffic are not dropped.
+- **DAI** validates dynamic DHCP leases against the Snooping binding table; static hosts require static ARP ACLs or trusted ports.
+- Confirm VLAN `99` is allowed on every trunk in the path before troubleshooting DHCP or moving on to **OSPF**.

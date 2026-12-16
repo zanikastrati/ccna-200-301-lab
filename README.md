@@ -1,4 +1,4 @@
-# CCNA 200-301 v1.1 Lab Portfolio (100% Curriculum Coverage)
+﻿# CCNA 200-301 v1.1 Lab Portfolio (100% Curriculum Coverage)
 
 Repository: zanikastrati/ccna-200-301-lab
 
@@ -12,37 +12,20 @@ Repository: zanikastrati/ccna-200-301-lab
 - [Lab 10 — Wireless LAN (WLC, AP & WPA2/WPA3 Security)](labs/10-wireless-lan-wlc-ap/README.md)
 
 ## 3. IP Connectivity
-- [Lab 18 — Static Routing (IPv4 & IPv6) & Floating Static Routes](labs/21-static-floating-routing/README.md)
-- [Lab 18 — IPv6 Routing & Services (OSPFv3, SLAAC/DHCPv6, IPv6 ACLs)](labs/22-ipv6-routing-services/README.md)
+- [Lab 21 — Static Routing (IPv4 & IPv6) & Floating Static Routes](labs/21-static-floating-routing/README.md)
+- [Lab 22 — IPv6 Routing & Services (OSPFv3, SLAAC/DHCPv6, IPv6 ACLs)](labs/22-ipv6-routing-services/README.md)
 
 ## 4. IP Services
 - DHCP, NAT/PAT, NTP, Syslog, SNMP, CDP/LLDP & QoS across the lab series and [Lab 18](labs/18-gre-tunnel-wan-qos-basics/README.md)
 
 ## 5. Security Fundamentals
-- [Lab 18 — Device Hardening, AAA (RADIUS/TACACS+) & WLAN Security](labs/23-device-hardening-aaa-wlan-security/README.md)
+- [Lab 23 — Device Hardening, AAA (RADIUS/TACACS+) & WLAN Security](labs/23-device-hardening-aaa-wlan-security/README.md)
 - ACLs, Layer 2 security (Port Security, DHCP Snooping, DAI) & VPN security across labs and [Exam Readiness](exam-readiness/README.md)
 
 ## 6. Automation & Programmability
-- [Lab 18 — Network Programmability, JSON/YAML, REST APIs & Automation](labs/19-network-programmability-apis-automation/README.md)
-- [Lab 18 — Cloud Networking, AI/ML in Networking & CCNA 200-301 Readiness](labs/20-cloud-ai-networking-ccna-readiness/README.md)
+- [Lab 19 — Network Programmability, JSON/YAML, REST APIs & Automation](labs/19-network-programmability-apis-automation/README.md)
+- [Lab 20 — Cloud Networking, AI/ML in Networking & CCNA 200-301 Readiness](labs/20-cloud-ai-networking-ccna-readiness/README.md)
 
 ## Exam Readiness & Architecture Designs
 - [CCNA 200-301 Exam Simulation & Common Traps](exam-readiness/README.md)
 - [Branch Office Design — 2 Floors, 65 Users](designs/branch-office-2f-65users/README.md)
-
-## Branch-2F — L2 Security, VLAN 99 DHCP & Verification
-
-### Topology & Path
-- **Client:** `PC-F2-MGMT` -> `BR-ASW2` (`Fa0/6`, access VLAN `99`, sticky MAC `0090.0C4E.5D86`)
-- **Uplinks:** `BR-ASW2` (`Gig0/2` trunk) -> `BR-DSW2` (`Fa0/5` trunk) -> `BR-DSW1` (`SVI Vlan99` `10.65.99.2/24`, `ip helper-address 10.65.254.1`) -> `BR-RTR` (`Gi0/0/0` `10.65.254.1/24`, DHCP pool `10.65.99.0/24`)
-- **IP Lease:** `PC-F2-MGMT` (`ipconfig /release` -> `ipconfig /renew`) obtained `10.65.99.12/24`, gateway `10.65.99.1`, DNS `8.8.8.8`.
-
-### Key Configurations & L2 Security
-- **DHCP Pool (`BR-RTR`):** Excluded `10.65.99.1`–`10.65.99.10`, configured pool for `10.65.99.0/24` with `default-router 10.65.99.1` and `dns-server 8.8.8.8`.
-- **Relay & SVI (`BR-DSW1`):** Enabled `ip routing` and `ip helper-address 10.65.254.1` on `interface Vlan99`.
-- **Trunks, STP, DHCP Snooping & DAI:** Verified 802.1Q trunks (`10,20,30,40,50,99,254`), STP VLAN 99 states (`Fa0/3`, `Fa0/5`, `Gi0/2` forwarding on `BR-DSW1`; `Fa0/2` `Altn BLK`), sticky MAC `0090.0C4E.5D86` on `BR-ASW2` `Fa0/6`, DHCP Snooping bindings, DAI statistics, and saved with `write memory`.
-
-### Tips & Tricks
-- Always mark infrastructure/uplink ports as trusted for **DHCP Snooping** and **DAI** so DHCP replies and legitimate ARP traffic are not dropped.
-- **DAI** validates dynamic DHCP leases against the Snooping binding table; static hosts require static ARP ACLs or trusted ports.
-- Confirm VLAN `99` is allowed on every trunk in the path before troubleshooting DHCP or moving on to **OSPF**.
