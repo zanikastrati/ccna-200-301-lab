@@ -99,3 +99,6 @@ Full port, VLAN, LACP, RSTP, and addressing breakdown is maintained in [`topolog
 | **19** | GRE Tunnel, WAN/VPN Concepts & QoS Basics | [labs/19-gre-tunnel-wan-qos-basics/README.md](labs/19-gre-tunnel-wan-qos-basics/README.md) |
 | **20** | Network Programmability, JSON/YAML, REST APIs & Automation | [labs/20-network-programmability-apis-automation/README.md](labs/20-network-programmability-apis-automation/README.md) |
 | **21** | Cloud Networking, AI/ML in Networking & CCNA 200-301 Readiness | [labs/21-cloud-ai-networking-ccna-readiness/README.md](labs/21-cloud-ai-networking-ccna-readiness/README.md) |
+
+## Reference Material
+- [CCNA 200-301 Exam Simulation & Common Traps](exam-readiness/README.md)
