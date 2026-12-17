@@ -66,3 +66,21 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 - Always mark infrastructure/uplink ports as trusted for **DHCP Snooping** and **DAI** so DHCP replies and legitimate ARP traffic are not dropped.
 - **DAI** validates dynamic DHCP leases against the Snooping binding table; static hosts require static ARP ACLs or trusted ports.
 - Confirm VLAN `99` is allowed on every trunk in the path before troubleshooting DHCP or moving on to **OSPF**.
+
+## OSPF Area 0 Dynamic Routing Configuration and Verification
+
+### 1. OSPF Design and Transit Addressing
+- Routing domain: OSPF Process 1 in Area 0 across BR-RTR (Router ID 1.1.1.1), BR-DSW1 (Router ID 2.2.2.2), and BR-DSW2 (Router ID 3.3.3.3).
+- Transit subnet: VLAN 254 standardized to 10.65.254.0/24 (255.255.255.0) with BR-RTR Gi0/0/0 at 10.65.254.1, BR-DSW1 Vlan254 at 10.65.254.2, and BR-DSW2 Vlan254 at 10.65.254.3.
+- Advertised networks and passive behavior: 10.65.254.0/24, 10.65.99.0/24, and 10.65.10.0/24 in area 0 with passive-interface default and explicit no passive-interface on transit interfaces (Vlan254 on switches; GigabitEthernet0/0/0 on BR-RTR).
+
+### 2. Root Cause and Resolution
+- Duplicate IP on BR-DSW2 Vlan254: Removed conflict on 10.65.254.2 by assigning 10.65.254.3/24 to Vlan254 on BR-DSW2.
+- Subnet mask mismatch (/30 vs /24): Standardized BR-DSW1 Vlan254 and BR-RTR GigabitEthernet0/0/0 to 255.255.255.0 (/24) so all OSPF neighbors on the transit segment share 10.65.254.0/24.
+- Conflicting static routes on BR-RTR: Removed static routes for 10.65.10.0/24 and 10.65.99.0/24 via 10.65.254.2 so BR-RTR learns both prefixes dynamically via OSPF [110/2] with equal-cost load balancing across 10.65.254.2 and 10.65.254.3.
+
+### 3. Verification
+- OSPF neighbor states: Verified FULL adjacencies across BR-RTR (1.1.1.1), BR-DSW1 (2.2.2.2), and BR-DSW2 (3.3.3.3) on Vlan254 / GigabitEthernet0/0/0.
+- OSPF routing table: Verified BR-RTR installs O 10.65.10.0/24 [110/2] and O 10.65.99.0/24 [110/2] via 10.65.254.2 and 10.65.254.3.
+- Control-plane and data-plane reachability: Verified ping tests across 10.65.254.1, 10.65.254.2, 10.65.254.3, 10.65.99.2, and 10.65.99.3, plus VLAN 99 host ping to 10.65.99.1 (0% loss) and tracert to 10.65.254.1 via 10.65.99.2.
+- Configuration persistence: Saved running configurations with write memory across BR-RTR, BR-DSW1, and BR-DSW2.
