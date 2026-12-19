@@ -1,4 +1,4 @@
-# Lab 06 — EtherChannel (LACP)
+# Lab 05 — EtherChannel (LACP)
 
 ## Why We Did This Lab
 Two separate links between switches cannot both forward traffic for the same VLAN without creating a loop unless bundled into an **EtherChannel**. Bundling links into a single logical `Port-channel` increases aggregate capacity, provides fast failover if one cable fails, and uses **LACP (`mode active`)** to negotiate link aggregation safely.

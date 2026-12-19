@@ -1,4 +1,4 @@
-# Lab 22 — Static Routing (IPv4 & IPv6) & Floating Static Routes
+# Lab 21 — Static Routing (IPv4 & IPv6) & Floating Static Routes
 
 ## Theory & CLI
 - Default routes (0.0.0.0/0 and ::/0) match traffic when no more specific route exists.

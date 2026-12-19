@@ -1,4 +1,4 @@
-# Lab 24 — Device Hardening, AAA (RADIUS/TACACS+) & WLAN Security
+# Lab 23 — Device Hardening, AAA (RADIUS/TACACS+) & WLAN Security
 
 ## Theory & CLI
 - SSHv2 requires domain name, RSA key pair, ip ssh version 2, and VTY transport input ssh.

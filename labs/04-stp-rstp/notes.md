@@ -1,4 +1,4 @@
-# Lab 05 — STP / Rapid PVST+ (RSTP)
+# Lab 04 — STP / Rapid PVST+ (RSTP)
 
 ## Why We Did This Lab
 Redundant switch links provide high availability, but without Spanning Tree they create Layer 2 loops, MAC table flapping, and broadcast storms. **RSTP (Rapid PVST+)** prevents loops while converging rapidly, and ties directly to **EtherChannel** (bundling parallel links so they carry traffic together instead of one being blocked) and **HSRP** (aligning Layer 2 forwarding with the active Layer 3 gateway).

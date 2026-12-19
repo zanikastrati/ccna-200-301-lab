@@ -1,4 +1,4 @@
-# Lab 16 — Layer 2 Security (Port Security, DHCP Snooping & Dynamic ARP Inspection)
+# Lab 15 — Layer 2 Security (Port Security, DHCP Snooping & Dynamic ARP Inspection)
 
 ## Problem Solved (Plain Analogy)
 Think of an office building where ACLs at the doors (`Lab 15`) control who can move between departments (`Layer 3/4`), while `Lab 16` locks down the internal hallways and wiring closets (`Layer 2`) so an unauthorized host cannot flood the switch MAC table, hand out fake IP/gateway leases (Rogue DHCP), or forge ARP replies (ARP Spoofing/MITM) to impersonate `192.168.30.1` or `Intranet-Server` (`192.168.20.10`).

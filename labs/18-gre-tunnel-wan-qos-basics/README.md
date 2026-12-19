@@ -1,4 +1,4 @@
-# Lab 19 — GRE Tunnel, WAN/VPN Concepts & QoS Basics
+# Lab 18 — GRE Tunnel, WAN/VPN Concepts & QoS Basics
 
 ## Problem Solved (Plain Analogy)
 Connecting remote or logical segments over an existing IP network requires a clean logical link (GRE Tunnel), understanding when encryption/VPN (IPsec) is needed over WAN links, and prioritizing sensitive traffic (such as SSH management and real-time voice/media) when congestion occurs instead of letting bulk traffic starve critical flows.

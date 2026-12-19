@@ -1,4 +1,4 @@
-# Lab 15 — Network Security Fundamentals & ACLs
+# Lab 14 — Network Security Fundamentals & ACLs
 
 ## Problem Solved (Plain Analogy)
 Think of a company office where visitors (`PC GUEST` on `192.168.30.2`) can get an IP via DHCP, reach their gateway (`192.168.30.1`), and access external internet (`8.8.8.8`), but cannot reach internal subnets (`192.168.10.11`, `192.168.20.52`) or `Intranet-Server` (`192.168.20.10`), while network administrators manage `Edge-Router`, `Dist-Switch-1`, and `Dist-Switch-2` over encrypted **SSH** with source-restricted **VTY** access.

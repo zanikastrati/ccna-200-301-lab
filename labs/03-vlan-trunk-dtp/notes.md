@@ -83,3 +83,5 @@ Expected output: `show vlan brief` lists `10 STAFF`, `20 IT`, `30 GUEST` on `Acc
 - **Access vs. Trunk**: **Access** = *single-room key* (1 VLAN untagged for a host); **Trunk** = *multi-floor corridor* (802.1Q tags for multiple VLANs between switches/router/AP/WLC).
 - **Native VLAN Rule**: Both sides of a trunk must agree on the **Native VLAN** (untagged control/default VLAN on that trunk); mismatch causes alerts and potential VLAN leakage.
 - **Verify**: show vlan brief, show interfaces trunk, show interfaces <if> switchport.
+- **Unused ports hardening**: set unused ports to `switchport mode access`, assign them to an unused VLAN and `shutdown` them, so nobody can plug in and join the network or negotiate a trunk.
+- **Inter-VLAN routing**: VLANs cannot talk to each other without a Layer 3 gateway per VLAN: a router subinterface (`encapsulation dot1Q <id>`, router-on-a-stick) or an SVI (`interface Vlan<id>`) on a Layer 3 switch.

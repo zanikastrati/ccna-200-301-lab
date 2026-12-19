@@ -1,4 +1,4 @@
-# Lab 07 — First Hop Redundancy Protocols (HSRP)
+# Lab 06 — First Hop Redundancy Protocols (HSRP)
 
 ## Problem Solved (Plain Analogy)
 Think of an office where all computers use one fixed exit door address (`VIP`) to reach other subnets and the internet. If the main gateway switch goes down, HSRP lets the standby switch take over that same virtual gateway automatically so hosts do not lose connectivity or need IP reconfiguration.

@@ -1,4 +1,4 @@
-# Lab 14 — DNS Server (Internal vs. External Resolution & DHCP Alignment)
+# Lab 13 — DNS Server (Internal vs. External Resolution & DHCP Alignment)
 
 ## Problem Solved (Plain Analogy)
 Think of a company with **two contact books**:

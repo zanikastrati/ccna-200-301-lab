@@ -1,4 +1,4 @@
-# Lab 12 — Network Verification & Troubleshooting Workflow
+# Lab 11 — Network Verification & Troubleshooting Workflow
 
 ## Problem Solved (Plain Analogy)
 Think of a structured diagnostic checklist instead of guessing: first check if the cable and interface are up, then check neighbors and Layer 2/Layer 3 state, and finally save the working configuration. A disciplined verification workflow isolates whether an issue sits at Layer 1/2 (cables, port states, STP roles) or Layer 3/policy (IPs, routing, ACLs).

@@ -1,4 +1,4 @@
-# Lab 11 — Wireless LAN Foundations (WLC & AP Trunking)
+# Lab 10 — Wireless LAN Foundations (WLC & AP Trunking)
 
 ## Problem Solved (Plain Analogy)
 Think of wired floor cables carrying labeled department mail to wireless access points and a central controller so wireless clients can join the right VLANs cleanly. In enterprise campus designs, switch trunk ports carry multiple VLANs between switches, access points (`AP-FL1-01`), and the wireless LAN controller (`WLC-HQ-01`).

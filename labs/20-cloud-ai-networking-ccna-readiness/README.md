@@ -1,4 +1,4 @@
-# Lab 21 — Cloud Networking, AI/ML in Networking & CCNA 200-301 Readiness
+# Lab 20 — Cloud Networking, AI/ML in Networking & CCNA 200-301 Readiness
 
 ## Problem Solved (Plain Analogy)
 As enterprise networks connect to Cloud environments and generate continuous telemetry across routers, switches, wireless, and WAN links, engineers need clear mental models for Virtual Private Clouds (VPCs), hybrid connectivity (VPN vs. dedicated links), and how AI/ML assists with anomaly detection and troubleshooting alongside core CCNA 200-301 fundamentals.

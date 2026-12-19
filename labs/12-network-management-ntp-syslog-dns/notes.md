@@ -1,4 +1,4 @@
-# Lab 13 — Network Management (DNS, NTP, Syslog & SNMP)
+# Lab 12 — Network Management (DNS, NTP, Syslog & SNMP)
 
 ## Problem Solved (Plain Analogy)
 Think of a network operation where clocks drift out of sync, logs stay trapped on individual devices, and engineers type raw IP addresses instead of names. Network management protocols keep device timestamps aligned (`NTP`), centralize event logs (`Syslog`), resolve hostnames (`DNS`), and expose device telemetry (`SNMP`).

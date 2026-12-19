@@ -1,4 +1,4 @@
-# Lab 18 — CDP, LLDP & SNMP (Neighbor Discovery & Monitoring)
+# Lab 17 — CDP, LLDP & SNMP (Neighbor Discovery & Monitoring)
 
 ## Problem Solved (Plain Analogy)
 When verifying physical or logical links, Port-channel bundles, or device management reachability, guessing cable mappings or lacking read-only monitoring access slows down network operations. Lab 18 enables Layer 2 neighbor discovery (CDP and LLDP) and configures read-only SNMP v2c community access.

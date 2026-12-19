@@ -1,4 +1,4 @@
-# Lab 08 — OSPF (Single Area 0)
+# Lab 07 — OSPF (Single Area 0)
 
 ## Problem Solved (Plain Analogy)
 Think of a dynamic road map shared across routers and multilayer switches so that whenever a subnet or link changes, every device updates its shortest path automatically instead of relying solely on manual map entries. OSPF (Open Shortest Path First) exchanges link-state information within Area 0 to compute loop-free IPv4 routes dynamically.

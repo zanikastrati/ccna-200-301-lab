@@ -1,4 +1,4 @@
-# Lab 10 — NAT (PAT) & DHCP
+# Lab 09 — NAT (PAT) & DHCP
 
 ## Problem Solved (Plain Analogy)
 Think of a company reception desk where internal extensions share a single outgoing path while hosts obtain network settings automatically instead of manual entry. NAT overload (PAT) maps internal IPv4 addresses to an outgoing interface address, while DHCP automates IP configuration (with relay/helper forwarding across subnets when needed).

@@ -1,4 +1,4 @@
-# Lab 17 — NTP Time Synchronization & Syslog Logging
+# Lab 16 — NTP Time Synchronization & Syslog Logging
 
 ## Problem Solved (Plain Analogy)
 When troubleshooting across Edge-Router, Dist-Switch-1, and Dist-Switch-2, unsynchronized clocks or missing log timestamps make it difficult to correlate events accurately. Lab 17 sets up NTP time alignment, manual clock synchronization where Packet Tracer NTP state lags, and log timestamping/buffering.

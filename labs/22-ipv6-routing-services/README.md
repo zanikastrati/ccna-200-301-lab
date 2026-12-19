@@ -1,4 +1,4 @@
-# Lab 23 — IPv6 Routing & Services (OSPFv3, SLAAC/DHCPv6, IPv6 ACLs)
+# Lab 22 — IPv6 Routing & Services (OSPFv3, SLAAC/DHCPv6, IPv6 ACLs)
 
 ## Theory & CLI
 - Enable ipv6 unicast-routing globally on routers to forward IPv6 packets across interfaces.

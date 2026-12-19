@@ -1,4 +1,4 @@
-# Lab 20 — Network Programmability, JSON/YAML, REST APIs & Automation
+# Lab 19 — Network Programmability, JSON/YAML, REST APIs & Automation
 
 ## Problem Solved (Plain Analogy)
 Configuring and verifying multiple routers, switches, and controllers manually via CLI becomes error-prone and slow as a network grows. Structured data formats (JSON and YAML), REST APIs, controller architectures, and automation tools (Python, Ansible, Puppet, Chef) standardize device data and automate repetitive tasks.
