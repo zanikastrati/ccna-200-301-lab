@@ -43,3 +43,68 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 - PC-STAFF (192.168.10.51) -> 192.168.10.1: 0% loss (4/4, TTL=255)
 - PC-F2-MGMT -> 192.168.10.51: Tracert reaches 10.65.99.2 (hop 1) and 10.65.254.1 (hop 2), with hop-3 / return-path 10.65.99.0/24 routing identified for completion.
 - HSRP & SSH/ACL/Port Security: Verified Active/Standby states, RSA 2048 SSHv2 enablement, VTY ACL application on BR-DSW1/2, and sticky port security on BR-ASW1/2 Fa0/1 and Fa0/6.
+
+## 7. Përditësim (Lab 07): Guest VLAN 40, DHCP, NAT dhe routing mes degëve
+Ky seksion shton ndryshimet e Lab 07 (shih `labs/07-branch-network-segmentation/notes.md`) pa ndryshuar seksionet 1-6 ekzistuese. [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?]
+
+- **Pse izolimi i Guest (VLAN 40):** Për të ndarë trafikun e mysafirëve (`10.65.40.0/24`) nga rrjetet e brendshme (`10.65.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`) duke lejuar daljen në internet.
+- **Pse NAT overload te Gi0/2 dhe jo Gi0/1:** Ndërfaqja `GigabitEthernet0/2` mban `8.8.8.1`, ndaj overload-i u zhvendos atje dhe u hoq lidhja e gabuar te `GigabitEthernet0/1`.
+- **Pse `ip helper-address`:** Për të përcjellë kërkesat DHCP nga VLAN-et e klientëve te serveri i centralizuar në VLAN 50.
+- **Pse DHCP Snooping `trust` te uplink:** Për të lejuar mesazhet e ligjshme DHCP nga portat trunk/uplink duke mbrojtur kundër serverëve të paautorizuar DHCP.
+
+| VLAN | Emri / Roli | Subneit | Gateway | Shënime |
+| :--- | :--- | :--- | :--- | :--- |
+| 40 | Guest | `10.65.40.0/24` | [DUHET KONFIRMUAR] | Izoluar me `ACL-GUEST-ISOLATION` |
+| 50 | DHCP Server | [DUHET KONFIRMUAR] | [DUHET KONFIRMUAR] | Server i dedikuar DHCP |
+
+## 8. Konfigurimet e shtuara
+~~~cisco
+configure terminal
+! Shton static route për rrjetin 192.168.20.0/24 përmes next-hop 10.0.1.1
+ip route 192.168.20.0 255.255.255.0 10.0.1.1
+! Shton static route për rrjetin 192.168.30.0/24 përmes next-hop 10.0.1.1
+ip route 192.168.30.0 255.255.255.0 10.0.1.1
+! Lejon subnet-in e Guest (10.65.40.0/24) në ACL standarde të NAT-it
+ip access-list standard NAT_TRAFFIC
+ permit 10.65.40.0 0.0.0.255
+exit
+! Heq NAT overload-in e gabuar nga GigabitEthernet0/1
+no ip nat inside source list NAT_TRAFFIC interface GigabitEthernet0/1 overload
+! Aktivizon NAT overload në GigabitEthernet0/2 (8.8.8.1)
+ip nat inside source list NAT_TRAFFIC interface GigabitEthernet0/2 overload
+! Bllokon qasjen e Guest në rrjetet private dhe lejon daljen në internet
+ip access-list extended ACL-GUEST-ISOLATION
+ deny ip 10.65.40.0 0.0.0.255 10.65.0.0 0.0.255.255
+ deny ip 10.65.40.0 0.0.0.255 172.16.0.0 0.0.15.255
+ deny ip 10.65.40.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 10.65.40.0 0.0.0.255 any
+exit
+end
+write memory
+~~~
+
+## 9. Historiku i ndryshimeve
+| Pajisja | Veprimi | Çfarë saktësisht | Pse |
+| :--- | :--- | :--- | :--- |
+| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | SHTUAR | Static routes për `192.168.20.0/24` dhe `192.168.30.0/24` via `10.0.1.1` | Routing mes degëve |
+| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | NDRYSHUAR | `NAT_TRAFFIC` përfshin `10.65.40.0/24`; overload te `GigabitEthernet0/2` | Dalje NAT për VLAN 40 |
+| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | HEQUR | NAT overload te `GigabitEthernet0/1` | Lidhje e gabuar inside/outside |
+| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | SHTUAR | `ACL-GUEST-ISOLATION` (extended) | Izolim i `10.65.40.0/24` |
+| Switch-at / Degët [DUHET KONFIRMUAR] | SHTUAR | DHCP Server në VLAN 50, DHCP Snooping `trust` në uplink, `ip helper-address` | Shpërndarje e centralizuar IP (`10.65.99.20`) |
+
+## 10. Rezultatet e testeve
+| Burimi | Destinacioni | Rezultati | Koment |
+| :--- | :--- | :--- | :--- |
+| `PC-F2-MGMT` | `192.168.10.11` | 0% loss | Kaluar |
+| `PC-F2-MGMT` | `192.168.20.11` | 25% loss | ping-u i parë humbet gjatë ARP [DUHET KONFIRMUAR] |
+| `PC-F2-MGMT` | `192.168.20.12` | 25% loss | ping-u i parë humbet gjatë ARP [DUHET KONFIRMUAR] |
+| `PC-F2-MGMT` | `192.168.30.11` | 100% loss | PROBLEM I HAPUR |
+| `PC-GUEST` | `8.8.8.8` | 0% loss | Kaluar |
+| `PC-GUEST` | `192.168.10.11` | bllokuar | siç pritej |
+| `PC-GUEST` | `10.65.99.1` | bllokuar | siç pritej |
+
+## 11. Probleme të hapura
+- **`192.168.30.11` (100% loss):** Mbetet i paqartë shkaku i humbjes së plotë; rekomandohet kontrolli i hostit, gateway-it dhe konfigurimit të VLAN 30.
+- **SVI `Vlan40` te `Edge-Router` (`unassigned`, `up/down`):** Rekomandohet verifikimi dhe pastrimi nëse nuk përdoret.
+- **ACL e tepërt `NAT_TRAFFICE` (typo):** Rekomandohet verifikimi dhe heqja nëse është kopje e papërdorur.
+- **Përputhja e pajisjeve:** [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] dhe konfirmimi i subnet-it të VLAN 50.
