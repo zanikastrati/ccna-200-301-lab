@@ -29,7 +29,7 @@ exit
 no ip nat inside source list NAT_TRAFFIC interface GigabitEthernet0/1 overload
 ip nat inside source list NAT_TRAFFIC interface GigabitEthernet0/2 overload
 ip access-list extended ACL-GUEST-ISOLATION
- deny ip 10.65.40.0 0.0.0.255 10.65.0.0 0.0.0.255
+ deny ip 10.65.40.0 0.0.0.255 10.65.0.0 0.0.255.255
  deny ip 10.65.40.0 0.0.0.255 172.16.0.0 0.0.15.255
  deny ip 10.65.40.0 0.0.0.255 192.168.0.0 0.0.255.255
  permit ip 10.65.40.0 0.0.0.255 any

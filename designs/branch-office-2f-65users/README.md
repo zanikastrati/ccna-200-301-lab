@@ -1,4 +1,4 @@
-﻿# Branch Office - 2 Floors, 65 Users (branch-office-2f-65users)
+# Branch Office - 2 Floors, 65 Users (branch-office-2f-65users)
 
 ## 1. Purpose and Design Rationale
 This lab models a two-floor branch office (Branch-2F) supporting 65 users for a CCNA 200-301 portfolio (ccna-200-301-lab).
@@ -44,8 +44,8 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 - PC-F2-MGMT -> 192.168.10.51: Tracert reaches 10.65.99.2 (hop 1) and 10.65.254.1 (hop 2), with hop-3 / return-path 10.65.99.0/24 routing identified for completion.
 - HSRP & SSH/ACL/Port Security: Verified Active/Standby states, RSA 2048 SSHv2 enablement, VTY ACL application on BR-DSW1/2, and sticky port security on BR-ASW1/2 Fa0/1 and Fa0/6.
 
-## 7. Përditësim (Lab 07): Guest VLAN 40, DHCP, NAT dhe routing mes degëve
-Ky seksion shton ndryshimet e Lab 07 (shih `labs/07-branch-network-segmentation/notes.md`) pa ndryshuar seksionet 1-6 ekzistuese. [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?]
+## 7. Përditësim (Lab 24): Guest VLAN 40, DHCP, NAT dhe routing mes degëve
+Ky seksion shton ndryshimet e Lab 24 (shih `labs/24-branch-network-segmentation/notes.md`) pa ndryshuar seksionet 1-6 ekzistuese. [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?]
 
 - **Pse izolimi i Guest (VLAN 40):** Për të ndarë trafikun e mysafirëve (`10.65.40.0/24`) nga rrjetet e brendshme (`10.65.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`) duke lejuar daljen në internet.
 - **Pse NAT overload te Gi0/2 dhe jo Gi0/1:** Ndërfaqja `GigabitEthernet0/2` mban `8.8.8.1`, ndaj overload-i u zhvendos atje dhe u hoq lidhja e gabuar te `GigabitEthernet0/1`.

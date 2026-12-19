@@ -1,4 +1,4 @@
-﻿# CCNA 200-301 v1.1 Lab Portfolio (100% Curriculum Coverage)
+# CCNA 200-301 v1.1 Lab Portfolio (100% Curriculum Coverage)
 
 Repository: zanikastrati/ccna-200-301-lab
 
@@ -7,9 +7,9 @@ Repository: zanikastrati/ccna-200-301-lab
 - [Lab 18 — GRE Tunnel, WAN/VPN Concepts & QoS Basics](labs/18-gre-tunnel-wan-qos-basics/README.md)
 
 ## 2. Network Access
-- [Lab 03 — VLANs & 802.1Q Trunking Foundations](labs/03-vlan-trunk-dtp/README.md)
-- [Lab 04 — DTP Modes, Native/Allowed VLANs & Trunk Tuning](labs/03-vlan-trunk-dtp/README.md)
-- [Lab 10 — Wireless LAN (WLC, AP & WPA2/WPA3 Security)](labs/10-wireless-lan-wlc-ap/README.md)
+- [Lab 03 — VLANs & 802.1Q Trunking Foundations](labs/03-vlan-trunk-dtp/notes.md)
+- [Lab 04 — DTP Modes, Native/Allowed VLANs & Trunk Tuning](labs/03-vlan-trunk-dtp/notes.md)
+- [Lab 10 — Wireless LAN (WLC, AP & WPA2/WPA3 Security)](labs/10-wireless-lan-wlc-ap/notes.md)
 
 ## 3. IP Connectivity
 - [Lab 21 — Static Routing (IPv4 & IPv6) & Floating Static Routes](labs/21-static-floating-routing/README.md)
@@ -29,3 +29,7 @@ Repository: zanikastrati/ccna-200-301-lab
 ## Exam Readiness & Architecture Designs
 - [CCNA 200-301 Exam Simulation & Common Traps](exam-readiness/README.md)
 - [Branch Office Design — 2 Floors, 65 Users](designs/branch-office-2f-65users/README.md)
+
+## Additional Labs
+
+- [Lab 24 - Branch Network Segmentation (NAT, DHCP, Guest ACL)](labs/24-branch-network-segmentation/notes.md)
