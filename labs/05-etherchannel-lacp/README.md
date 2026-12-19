@@ -148,13 +148,28 @@ Po2         10,20
 4. **Branch (BR-DSW1 and BR-DSW2): zero channel-groups.** There are two parallel links, Gi0/2 to Gi0/2 (1 Gbps) and Fa0/2 to Fa0/3 (100 Mbps). Members must have the same speed, so they cannot be bundled, and STP blocks the slower one (`Fa0/2 Altn BLK`).
 5. **Simulator note:** in the VLAN 1 STP table Packet Tracer lists Fa0/21 and Fa0/22 beside Po2 and shows Po2 although it only allows VLANs 10 and 20. Real IOS would list only the port-channel. Treat this as simulator behaviour.
 
-## Open Items and Experiments (not applied in this lab)
-**Lose one member.** On Dist-Switch-1:
+## Experiments (verified in Packet Tracer)
+
+### Experiment: lose one member of Po2
+Setup: `ping -t 192.168.10.1` (the HSRP gateway) from PC-HR, which sits on Access-Switch-2 in VLAN 10. Its traffic leaves through Po2 to Dist-Switch-1. Then on Dist-Switch-1:
 ~~~cisco
 interface FastEthernet0/21
  shutdown
 ~~~
-Expected: `show etherchannel summary` shows `Po2(SU)` with `Fa0/21(D)` and `Fa0/22(P)`. The bundle stays up with half the capacity and a continuous ping from a PC keeps working. Undo with `no shutdown`.
+`show etherchannel summary` on Dist-Switch-1:
+
+| Moment | Po1 | Po2 |
+| :--- | :--- | :--- |
+| Before | `Po1(SU)  Fa0/1(P) Fa0/2(P)` | `Po2(SU)  Fa0/21(P) Fa0/22(P)` |
+| After `shutdown` | `Po1(SU)  Fa0/1(P) Fa0/2(P)` | `Po2(SU)  Fa0/21(D) Fa0/22(P)` |
+| After `no shutdown` | `Po1(SU)  Fa0/1(P) Fa0/2(P)` | `Po2(SU)  Fa0/21(P) Fa0/22(P)` |
+
+- The channel stays `SU` while one member is `D` (down). Always read the channel flag and the member flags separately.
+- The bundle keeps working on one link, at half the capacity. Po1 is not affected.
+- After `no shutdown`, the switch log shows the port up and the summary shows both members `(P)` again within about 2 seconds.
+- Ping result: 109 sent, 103 received, 6 lost (6%). All 6 losses were consecutive, in a single block. The output does not show whether they happened when the port went down or when it came back. Packet Tracer timing does not measure real hardware convergence.
+
+## Open Items (not applied in this lab)
 
 **Bundle the branch uplinks** (not possible with the current Gi and Fa mix). It would need two links of the same speed between BR-DSW1 and BR-DSW2, with the same configuration on both ends:
 ~~~cisco
@@ -162,7 +177,6 @@ interface range GigabitEthernet0/2 , GigabitEthernet0/1
  channel-group 1 mode active
 ~~~
 Use only free ports of the same speed.
-
 ## Exam Key Takeaways
 - LACP is the open standard (802.3ad): `active` and `passive`. PAgP is Cisco: `desirable` and `auto`.
 - Passive with passive and auto with auto never form a bundle. `on` only works with `on`.
