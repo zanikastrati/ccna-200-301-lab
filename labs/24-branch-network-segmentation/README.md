@@ -1,4 +1,4 @@
-# Branch Network Lab — Routing, DHCP, NAT dhe Izolimi i Guest
+# Lab 24 — Branch Network Segmentation (NAT, DHCP, Guest ACL)
 
 ## 1. Çfarë problemi zgjidh?
 Segmentimi i një rrjeti me shumë degë me DHCP të centralizuar, routing mes degëve, izolim të rreptë për VLAN 40 (Guest) dhe dalje NAT drejt internetit (8.8.8.8).

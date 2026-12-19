@@ -45,7 +45,7 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 - HSRP & SSH/ACL/Port Security: Verified Active/Standby states, RSA 2048 SSHv2 enablement, VTY ACL application on BR-DSW1/2, and sticky port security on BR-ASW1/2 Fa0/1 and Fa0/6.
 
 ## 7. Përditësim (Lab 24): Guest VLAN 40, DHCP, NAT dhe routing mes degëve
-Ky seksion shton ndryshimet e Lab 24 (shih `labs/24-branch-network-segmentation/notes.md`) pa ndryshuar seksionet 1-6 ekzistuese. [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?]
+Ky seksion shton ndryshimet e Lab 24 (shih `labs/24-branch-network-segmentation/`) pa ndryshuar seksionet 1-6 ekzistuese. [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?]
 
 - **Pse izolimi i Guest (VLAN 40):** Për të ndarë trafikun e mysafirëve (`10.65.40.0/24`) nga rrjetet e brendshme (`10.65.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`) duke lejuar daljen në internet.
 - **Pse NAT overload te Gi0/2 dhe jo Gi0/1:** Ndërfaqja `GigabitEthernet0/2` mban `8.8.8.1`, ndaj overload-i u zhvendos atje dhe u hoq lidhja e gabuar te `GigabitEthernet0/1`.
