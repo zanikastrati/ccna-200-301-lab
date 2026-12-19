@@ -13,12 +13,12 @@ Configuring and verifying multiple routers, switches, and controllers manually v
 - Edge-Router (Gig0/0: 10.0.0.2, Gig0/1: 10.0.1.2, Gig0/2: 8.8.8.1, Tunnel0: 172.16.19.1/30, PM-LAB-19-QOS active): enable secret = EdgeLab#2026 | username admin (priv 15) = EdgeAdmin#2026.
 - Dist-Switch-1: enable secret = Dsw1Lab#2026 | username admin (priv 15) = Dsw1Admin#2026.
 - Dist-Switch-2: enable secret = Dsw2Lab#2026 | username admin (priv 15) = Dsw2Admin#2026.
-- Lab 20 Files Included: devices.json and playbook.yml in labs/19-network-programmability-apis-automation/.
+- Lab 19 Files Included: devices.json and playbook.yml in labs/19-network-programmability-apis-automation/.
 
 ## JSON Example (devices.json)
 ```json
 {
-  "lab": "Lab 20 - Network Programmability, APIs & Automation",
+  "lab": "Lab 19 - Network Programmability, APIs & Automation",
   "devices": [
     {
       "hostname": "Edge-Router",
@@ -46,7 +46,7 @@ Configuring and verifying multiple routers, switches, and controllers manually v
 ## YAML Example (playbook.yml)
 ```yaml
 ---
-- name: Lab 20 - Verify and Document Lab Devices
+- name: Lab 19 - Verify and Document Lab Devices
   hosts: lab_devices
   gather_facts: false
   vars:

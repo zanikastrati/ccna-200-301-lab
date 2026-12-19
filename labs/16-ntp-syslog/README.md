@@ -1,7 +1,7 @@
 # Lab 16 — NTP Time Synchronization & Syslog Logging
 
 ## Problem Solved (Plain Analogy)
-When troubleshooting across Edge-Router, Dist-Switch-1, and Dist-Switch-2, unsynchronized clocks or missing log timestamps make it difficult to correlate events accurately. Lab 17 sets up NTP time alignment, manual clock synchronization where Packet Tracer NTP state lags, and log timestamping/buffering.
+When troubleshooting across Edge-Router, Dist-Switch-1, and Dist-Switch-2, unsynchronized clocks or missing log timestamps make it difficult to correlate events accurately. Lab 16 sets up NTP time alignment, manual clock synchronization where Packet Tracer NTP state lags, and log timestamping/buffering.
 
 ## Theory & Command Breakdown
 - ntp master 3: Sets Edge-Router as a lab NTP source at stratum 3 (127.127.1.1).

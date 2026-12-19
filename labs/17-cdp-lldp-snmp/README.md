@@ -1,7 +1,7 @@
 # Lab 17 — CDP, LLDP & SNMP (Neighbor Discovery & Monitoring)
 
 ## Problem Solved (Plain Analogy)
-When verifying physical or logical links, Port-channel bundles, or device management reachability, guessing cable mappings or lacking read-only monitoring access slows down network operations. Lab 18 enables Layer 2 neighbor discovery (CDP and LLDP) and configures read-only SNMP v2c community access.
+When verifying physical or logical links, Port-channel bundles, or device management reachability, guessing cable mappings or lacking read-only monitoring access slows down network operations. Lab 17 enables Layer 2 neighbor discovery (CDP and LLDP) and configures read-only SNMP v2c community access.
 
 ## Theory & Command Breakdown
 - cdp run & sh cdp nei / sh cdp nei detail: Enables Cisco Discovery Protocol and displays neighboring devices, local/remote interfaces, platforms, and IP addresses.

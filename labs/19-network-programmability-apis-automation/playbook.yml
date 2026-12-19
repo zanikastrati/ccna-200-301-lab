@@ -1,5 +1,5 @@
 ---
-- name: Lab 20 - Verify and Document Lab Devices
+- name: Lab 19 - Verify and Document Lab Devices
   hosts: lab_devices
   gather_facts: false
   vars:

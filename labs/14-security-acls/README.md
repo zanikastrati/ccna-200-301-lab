@@ -18,7 +18,7 @@ Think of a company office where visitors (`PC GUEST` on `192.168.30.2`) can get 
   - Internal host examples: `192.168.10.11`, `192.168.20.52`, and `Intranet-Server` at `192.168.20.10`.
   - `Edge-Router`: `Gi0/0` = `10.0.0.2/30`, `Gi0/1` = `10.0.1.2/30`, `Gi0/2` = `8.8.8.1/24` (external test target `8.8.8.8`).
   - `Dist-Switch-1` & `Dist-Switch-2`: `GUEST_ISOLATION` applied (`ip access-group GUEST_ISOLATION in`) allowing DHCP (`bootps`), gateway (`192.168.30.1`), and permitted traffic while blocking RFC1918 private spaces (`192.168.0.0/16`, `10.0.0.0/8`, `172.16.0.0/12`).
-- **Lab 15 Credentials (Lab Environment Reference):**
+- **Lab 14 Credentials (Lab Environment Reference):**
   - `Edge-Router`: `enable secret` = `EdgeLab#2026` | `username admin` (priv 15) = `EdgeAdmin#2026`
   - `Dist-Switch-1`: `enable secret` = `Dsw1Lab#2026` | `username admin` (priv 15) = `Dsw1Admin#2026`
   - `Dist-Switch-2`: `enable secret` = `Dsw2Lab#2026` | `username admin` (priv 15) = `Dsw2Admin#2026`
