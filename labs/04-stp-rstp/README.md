@@ -107,9 +107,9 @@ interface FastEthernet0/1
  spanning-tree bpduguard enable
 ~~~
 
-Access-Switch-2 (Fa0/1 and Fa0/2 have PortFast and BPDU Guard; the mode is still classic PVST+, see Findings):
+Access-Switch-2 (Fa0/1 and Fa0/2 have PortFast and BPDU Guard; changed from classic PVST+ to Rapid PVST+ in Experiment 1):
 ~~~cisco
-spanning-tree mode pvst
+spanning-tree mode rapid-pvst
 spanning-tree extend system-id
 ~~~
 
@@ -178,7 +178,7 @@ Gi0/1            Root FWD 4         128.25   P2p
 2. **Dist-Switch-2 reaches the root through Access-Switch-1, not through Po1.** Via Gi0/2 the cost is 4 + 4 = 8. Via Po1 it is 12. So Po1 is Alternate and blocking on Dist-Switch-2, and `show interfaces trunk` there shows `Po1 none` in the forwarding list. The direct inter-distribution link carries no VLAN traffic, and HSRP hellos travel through the access switch.
 3. **Access-Switch-1 has two uplinks to two different switches.** It has no blocked port: its Gi0/2 is Designated, because its root cost (4) is lower than Dist-Switch-2's (12) on that segment. The blocked port ended up on Dist-Switch-2.
 4. **Access-Switch-2 has a single uplink**, so every port forwards and Po2 is its Root Port.
-5. **Access-Switch-2 still runs classic PVST+** (`protocol ieee`), the only HQ switch that does not run Rapid PVST+. Its link to Dist-Switch-1 therefore falls back to slow 802.1D behaviour.
+5. **Access-Switch-2 ran classic PVST+** (`protocol ieee`) until Experiment 1 below, the only HQ switch not on Rapid PVST+. It now runs Rapid PVST+ (`protocol rstp`) like the other HQ switches.
 6. **The Edge-Router links are routed**, so STP ignores them.
 
 ## Branch Comparison (BR-DSW1 and BR-DSW2)
@@ -211,22 +211,76 @@ Gi0/2            Root FWD 4         128.26   P2p
 - The branch design uses BR-DSW1 as HSRP Active (see the design README), so here root and gateway are on different switches, the opposite of the HQ.
 - BR-DSW1 has two parallel links to BR-DSW2: Gi0/2 (root port, cost 4) and Fa0/2 to Fa0/3 (alternate, blocking, cost 19). They are not bundled because they have different speeds. See [Lab 05](../05-etherchannel-lacp/).
 
-## Open Items and Experiments (not applied in this lab)
-**Access-Switch-2 to Rapid PVST+:**
-~~~cisco
-configure terminal
-spanning-tree mode rapid-pvst
-end
-show spanning-tree
-~~~
-Expected: `Spanning tree enabled protocol rstp`.
+## Experiments (verified in Packet Tracer)
 
-**Failover test.** On Dist-Switch-2:
+### Experiment 1: Access-Switch-2 to Rapid PVST+
+Access-Switch-2 was the only HQ switch still on classic PVST+. Change:
+~~~cisco
+spanning-tree mode rapid-pvst
+~~~
+`show spanning-tree vlan 10` before the change:
+~~~
+  Spanning tree enabled protocol ieee
+Interface        Role Sts Cost      Prio.Nbr Type
+Fa0/1            Desg FWD 19        128.1    P2p
+Po2              Root FWD 12        128.27   P2p
+~~~
+Immediately after the change:
+~~~
+  Spanning tree enabled protocol rstp
+Interface        Role Sts Cost      Prio.Nbr Type
+Fa0/1            Desg BLK 19        128.1    P2p
+Po2              Root LIS 12        128.27   P2p
+~~~
+- The protocol line changed from `ieee` to `rstp`. Roles and costs stayed the same (Po2 is still the Root Port, cost 12).
+- The output was captured during the transition. Packet Tracer briefly shows `BLK` and `LIS` (listening) while ports re-converge. Real RSTP has no listening state, so this is simulator behaviour.
+- Connectivity afterwards: `ping 192.168.10.1` from PC-HR, 4 of 4 replies.
+- The change was saved with `write memory`.
+
+### Experiment 2A: shut down Gi0/2 on Dist-Switch-2
 ~~~cisco
 interface GigabitEthernet0/2
  shutdown
 ~~~
-Run `show spanning-tree vlan 10` on Dist-Switch-2. Expected: Po1 becomes Root FWD (cost 12) within about a second or two. Run a continuous ping from a PC (`ping -t`) to see how many packets are lost. Undo with `no shutdown`.
+`show spanning-tree vlan 10` on Dist-Switch-2:
+
+| Moment | Gi0/2 | Po1 | Root path cost |
+| :--- | :--- | :--- | :--- |
+| Before | Root FWD, cost 4 | Altn BLK, cost 12 | 8 |
+| After `shutdown` | down | Root FWD, cost 12 | 12 |
+| After `no shutdown` | Root FWD, cost 4 | Altn BLK, cost 12 | 8 |
+
+- Po1 was the Alternate Port, so it became Root Port at once. RSTP lets an Alternate Port take over without waiting for timers.
+- With Gi0/2 down, `show interfaces trunk` on Dist-Switch-2 lists Po1 with VLANs 1,10,20,30 in forwarding state. Before, it listed none.
+- When the link came back, the old roles returned: the Gigabit path (cost 8) is cheaper than the FastEthernet bundle (cost 12).
+- This test shows the role change but no user impact, because user traffic does not use this link.
+
+### Experiment 2B: shut down Gi0/2 on Dist-Switch-1 during a continuous ping
+Setup: `ping -t 192.168.10.1` (the HSRP gateway) from a PC on Access-Switch-1 in VLAN 10, then on Dist-Switch-1:
+~~~cisco
+interface GigabitEthernet0/2
+ shutdown
+~~~
+This takes down the link Dist-Switch-1 Gi0/2 to Access-Switch-1 Gi0/1, which is the Root Port of Access-Switch-1.
+
+`show spanning-tree vlan 10` on Dist-Switch-2 during the failure:
+~~~
+  Root ID    Priority    24586
+             Address     00E0.8F68.4096
+             Cost        12
+             Port        27(Port-channel1)
+
+Interface        Role Sts Cost      Prio.Nbr Type
+Po1              Root FWD 12        128.27   P2p
+Gi0/2            Desg FWD 4         128.26   P2p
+~~~
+Ping result: 3 replies, 5 consecutive timeouts, then replies resumed.
+
+- Dist-Switch-2 now reaches the root over Po1 (cost 12), and its Gi0/2 became Designated toward Access-Switch-1. Access-Switch-1 therefore reaches the gateway through Dist-Switch-2 and Po1. (The Access-Switch-1 output was not captured; its path follows from the Designated Gi0/2 on Dist-Switch-2.)
+- Failover works, but users lose connectivity for a moment. The number of lost pings depends on Packet Tracer timing and is not a measure of real hardware convergence time.
+- This is the case where the blocked Po1 matters: it is the backup path that carries traffic when the primary uplink fails.
+
+## Open Items (not applied in this lab)
 
 **Prefer the direct link.** On Dist-Switch-2:
 ~~~cisco
