@@ -2,7 +2,7 @@
 
 ## 1. Purpose and Design Rationale
 This lab models a two-floor branch office (Branch-2F) supporting 65 users for a CCNA 200-301 portfolio (ccna-200-301-lab).
-- Segmentation (65 users across 2 floors): Separates user data (VLAN 10: 10.65.10.0/24 and 192.168.10.0/24 lab segment), management (VLAN 99: 10.65.99.0/24), and the point-to-point router uplink (VLAN 254: 10.65.254.0/30; OSPF transit links on 10.65.250.0/30, 10.0.1.0/30, and 172.16.19.0/30).
+- Segmentation (65 users across 2 floors): Separates user data (VLAN 10: 10.65.10.0/24 and 192.168.10.0/24 lab segment), management (VLAN 99: 10.65.99.0/24), and the router uplink shared by BR-RTR, BR-DSW1 and BR-DSW2 (VLAN 254: 10.65.254.0/24; OSPF transit links on 10.65.250.0/30, 10.0.1.0/30, and 172.16.19.0/30).
 - Hierarchical topology: BR-RTR (ISR4321) and Edge-Router in OSPF Area 0, BR-DSW1 and BR-DSW2 (3560-24PS) Layer 3 distribution switches for inter-VLAN routing and HSRP redundancy, and BR-ASW1 and BR-ASW2 (2960-24TT) access switches.
 - Troubleshooting and hardening: Covers enable password lockout recovery, cable/port mapping fixes, Native VLAN mismatch resolution (254 vs 1), HSRP/STP verification, OSPF Area 0 LSDB/RIB troubleshooting, return-path routing for VLAN 99/10, SSHv2, management VTY ACL, and access port security.
 
@@ -11,7 +11,7 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 - Distribution Switches: BR-DSW1 (Cisco 3560-24PS, RID 2.2.2.2), BR-DSW2 (Cisco 3560-24PS, RID 3.3.3.3)
 - Access Switches: BR-ASW1 (Cisco 2960-24TT), BR-ASW2 (Cisco 2960-24TT)
 - Endpoints: PC-F1-DATA (10.65.10.11), PC-F1-MGMT (10.65.99.11), PC-F2-DATA, PC-F2-MGMT (10.65.99.2 hop / VLAN 99), PC-STAFF (192.168.10.51/24, gateway 192.168.10.1)
-- Router-to-Distribution Uplink: BR-RTR Gig0/0/0 <-> BR-DSW1 Gig0/1 (access in VLAN 254, 10.65.254.0/30); BR-RTR Serial0/1/0 (10.65.250.2) <-> upstream link (10.65.250.1)
+- Router-to-Distribution Uplink: BR-RTR Gig0/0/0 <-> BR-DSW1 Gig0/1 (access in VLAN 254, 10.65.254.0/24); BR-RTR Serial0/1/0 (10.65.250.2) <-> upstream link (10.65.250.1)
 - Distribution-to-Distribution Links: BR-DSW1 <-> BR-DSW2 (Gig0/2 <-> Gig0/2 and Fa0/2 <-> Fa0/3, plus Vlan254 OSPF adjacency)
 - Distribution-to-Access Links: BR-DSW1 Fa0/3 <-> BR-ASW1 Gig0/1; BR-DSW1 Fa0/5 <-> BR-ASW2 Gig0/1; BR-DSW2 Fa0/4 / Fa0/5 <-> access switches per floor cabling
 - Access-to-Endpoint Links: BR-ASW1 Fa0/1 (VLAN 10) -> PC-F1-DATA, Fa0/6 (VLAN 99) -> PC-F1-MGMT; BR-ASW2 Fa0/1 (VLAN 10) -> PC-F2-DATA, Fa0/6 (VLAN 99) -> PC-F2-MGMT
@@ -19,7 +19,7 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 ## 3. IP Addressing and VLAN Plan
 - VLAN 10 (Data): 10.65.10.0/24 (255.255.255.0) | HSRP VIP: 10.65.10.1 | BR-DSW1 SVI: 10.65.10.2 | BR-DSW2 SVI: 10.65.10.3 | PC-F1-DATA: 10.65.10.11 (plus 192.168.10.0/24 staff segment with PC-STAFF at 192.168.10.51 and gateway 192.168.10.1)
 - VLAN 99 (Management): 10.65.99.0/24 (255.255.255.0) | HSRP VIP: 10.65.99.1 | BR-DSW1 SVI: 10.65.99.2 | BR-DSW2 SVI: 10.65.99.3 | PC-F1-MGMT: 10.65.99.11
-- VLAN 254 (Router Uplink): 10.65.254.0/30 (255.255.255.252) | BR-RTR Gig0/0/0: 10.65.254.1 | BR-DSW1 Vlan254: 10.65.254.2
+- VLAN 254 (Router Uplink and OSPF transit): 10.65.254.0/24 (255.255.255.0) | BR-RTR Gig0/0/0: 10.65.254.1 | BR-DSW1 Vlan254: 10.65.254.2 | BR-DSW2 Vlan254: 10.65.254.3. BR-RTR reports 10.65.254.1/24 (`show ip ospf interface`). BR-DSW1 and BR-DSW2 are fully adjacent with it, and OSPF requires matching masks on a broadcast segment, so they use /24 as well.
 
 ## 4. Redundancy, Spanning Tree, and Security Hardening
 - HSRP (version 2): Group 10 (VIP 10.65.10.1) and Group 99 (VIP 10.65.99.1); BR-DSW1 Active (priority 110, preempt), BR-DSW2 Standby (priority 100, preempt).
@@ -30,7 +30,7 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 
 ## 5. Root Cause and Resolution
 - Enable password lockout on BR-RTR: Resolved after reboot password mismatch by resetting/reconfiguring BR-RTR, setting enable secret and local admin credentials, and reapplying static routes for 10.65.10.0/24 and 10.65.99.0/24 via 10.65.254.2.
-- Uplink cabling and Native VLAN mismatch (0/5 ping): Fixed missing neighbor visibility on BR-RTR Gig0/0/0 and resolved %CDP-4-NATIVE_VLAN_MISMATCH (254 vs 1) by cabling BR-RTR Gig0/0/0 to BR-DSW1 Gig0/1, configuring Gig0/1 as access VLAN 254, bringing up Vlan254 (10.65.254.2/30), and setting default route 0.0.0.0/0 -> 10.65.254.1.
+- Uplink cabling and Native VLAN mismatch (0/5 ping): Fixed missing neighbor visibility on BR-RTR Gig0/0/0 and resolved %CDP-4-NATIVE_VLAN_MISMATCH (254 vs 1) by cabling BR-RTR Gig0/0/0 to BR-DSW1 Gig0/1, configuring Gig0/1 as access VLAN 254, bringing up Vlan254 (10.65.254.2; the segment mask is /24, see section 3), and setting default route 0.0.0.0/0 -> 10.65.254.1.
 - OSPF RIB installation and PC-F2-MGMT -> PC-STAFF (192.168.10.51) path: Confirmed Network LSA 192.168.10.3 (/24) in Area 0 LSDB and route O 192.168.10.0/24 on BR-RTR via 10.65.250.1 (Serial0/1/0, metric 66); enabled ip routing on BR-DSW2 followed by OSPF process reset, verified PC-STAFF IP (192.168.10.51/24) and gateway (192.168.10.1) via local ping (0% loss), and isolated remaining hop-3 / return-path routing for 10.65.99.0/24.
 - CLI syntax adjustments in IOS lab environment: Used interactive RSA key generation with 2048-bit modulus, standard username secret syntax, and standard ACL deny any without unsupported log keyword.
 
@@ -123,11 +123,27 @@ Neighbor ID     Pri   State           Address         Interface
 - On the Vlan254 segment BR-RTR (`10.255.255.1`) is the DR and BR-DSW1 (`2.2.2.2`) is the BDR. BR-DSW2 is neither.
 - Vlan254 on BR-DSW2 has the address `10.65.254.3` (`show ip interface brief`).
 
+### OSPF interface view from BR-RTR
+~~~
+BR-RTR#sh ip ospf int g0/0/0
+GigabitEthernet0/0/0 is up, line protocol is up
+  Internet address is 10.65.254.1/24, Area 0
+  Process ID 1, Router ID 10.255.255.1, Network Type BROADCAST, Cost: 1
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 10.255.255.1, Interface address 10.65.254.1
+  Backup Designated Router (ID) 2.2.2.2, Interface address 10.65.254.2
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+  Neighbor Count is 2, Adjacent neighbor count is 2
+    Adjacent with neighbor 2.2.2.2  (Backup Designated Router)
+    Adjacent with neighbor 3.3.3.3
+~~~
+- Vlan254 is a `/24` broadcast segment shared by three OSPF routers (BR-RTR, BR-DSW1, BR-DSW2), so a DR and a BDR are elected. The original `/30` plan could only hold two routers.
+- BR-RTR is the DR and is adjacent with both switches. BR-DSW1 is the BDR. BR-DSW2 is adjacent only with the DR and the BDR.
+
 ## 11. Open Issues
 - **`192.168.30.11` (100% loss):** The cause is not known yet. Check the host, its gateway and the VLAN 30 configuration.
 - **SVI `Vlan40` on Edge-Router (`unassigned`, `up/down`):** Verify it and remove it if it is not used.
 - **Unused ACL `NAT_TRAFFICE` (typo):** Verify it and remove it if it is an unused copy.
 - **VLAN 40 gateway and VLAN 50 subnet:** Not verified yet.
-- **VLAN 254 addressing:** Section 3 lists `10.65.254.0/30`, but BR-DSW2 uses `10.65.254.3` on Vlan254. In a /30, `.3` is the broadcast address, so the real mask must be wider. Check `show running-config interface vlan 254` on BR-DSW1 and BR-DSW2 and `show running-config interface GigabitEthernet0/0/0` on BR-RTR, then correct sections 3 and 5.
 - **Duplicate OSPF router IDs:** BR-DSW1 and BR-DSW2 use `2.2.2.2` and `3.3.3.3`, the same IDs as the HQ distribution switches. This is harmless only while HQ and the branch stay in separate OSPF domains. Unique router IDs would remove any ambiguity.
 - **Where `ACL-GUEST-ISOLATION` is applied:** The interface and direction are not recorded. Dist-Switch-1 also defines an ACL with this name, but it is not applied to any interface there (its VLAN 30 SVI uses a different ACL, `GUEST_ISOLATION`).
