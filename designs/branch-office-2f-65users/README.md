@@ -23,7 +23,7 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 
 ## 4. Redundancy, Spanning Tree, and Security Hardening
 - HSRP (version 2): Group 10 (VIP 10.65.10.1) and Group 99 (VIP 10.65.99.1); BR-DSW1 Active (priority 110, preempt), BR-DSW2 Standby (priority 100, preempt).
-- Spanning Tree (VLAN 99): BR-DSW2 acts as Root Bridge; BR-DSW1 forwards via Gi0/2 (Root FWD) and keeps Fa0/2 in Altn BLK to prevent Layer 2 loops.
+- Spanning Tree (Rapid PVST+): BR-DSW1 is the Root Bridge (priority 24576) and the HSRP Active router; BR-DSW2 is the secondary root (priority 28672) for VLANs 1, 10, 20, 30, 40, 50, 99 and 254. BR-DSW2 forwards through Gi0/2 (Root FWD) and keeps Fa0/3 (the Fa0/2 to Fa0/3 link) in Altn BLK to prevent Layer 2 loops.
 - OSPF (Area 0): Adjacencies verified across BR-RTR, BR-DSW1, BR-DSW2, and Edge-Router; Network LSA for 192.168.10.3 (/24) present in LSDB with attached routers 2.2.2.2 and 3.3.3.3.
 - SSHv2 & VTY ACL: RSA 2048 keys generated, SSH enabled on BR-RTR, BR-DSW1, and BR-DSW2; MGMT-VTY-ACL on BR-DSW1/2 permits 10.65.99.0/24 and denies other sources on VTY.
 - Port Security (BR-ASW1 & BR-ASW2): Enabled on active access ports Fa0/1 and Fa0/6 with maximum 2 MAC addresses, sticky learning, and restrict violation mode (trunk ports Gig0/1 and Gig0/2 excluded).
@@ -44,35 +44,37 @@ This lab models a two-floor branch office (Branch-2F) supporting 65 users for a 
 - PC-F2-MGMT -> 192.168.10.51: Tracert reaches 10.65.99.2 (hop 1) and 10.65.254.1 (hop 2), with hop-3 / return-path 10.65.99.0/24 routing identified for completion.
 - HSRP & SSH/ACL/Port Security: Verified Active/Standby states, RSA 2048 SSHv2 enablement, VTY ACL application on BR-DSW1/2, and sticky port security on BR-ASW1/2 Fa0/1 and Fa0/6.
 
-## 7. Përditësim (Lab 24): Guest VLAN 40, DHCP, NAT dhe routing mes degëve
-Ky seksion shton ndryshimet e Lab 24 (shih `labs/24-branch-network-segmentation/`) pa ndryshuar seksionet 1-6 ekzistuese. [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?]
+## 7. Update (Lab 24): Guest VLAN 40, DHCP, NAT and Routing Between Sites
+This section adds the Lab 24 changes (see `labs/24-branch-network-segmentation/`) and leaves sections 1-6 unchanged.
 
-- **Pse izolimi i Guest (VLAN 40):** Për të ndarë trafikun e mysafirëve (`10.65.40.0/24`) nga rrjetet e brendshme (`10.65.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`) duke lejuar daljen në internet.
-- **Pse NAT overload te Gi0/2 dhe jo Gi0/1:** Ndërfaqja `GigabitEthernet0/2` mban `8.8.8.1`, ndaj overload-i u zhvendos atje dhe u hoq lidhja e gabuar te `GigabitEthernet0/1`.
-- **Pse `ip helper-address`:** Për të përcjellë kërkesat DHCP nga VLAN-et e klientëve te serveri i centralizuar në VLAN 50.
-- **Pse DHCP Snooping `trust` te uplink:** Për të lejuar mesazhet e ligjshme DHCP nga portat trunk/uplink duke mbrojtur kundër serverëve të paautorizuar DHCP.
+Edge-Router is the HQ router and is not the same device as BR-RTR. It connects to Dist-Switch-1 over `10.0.0.0/30`, to Dist-Switch-2 over `10.0.1.0/30` and to BR-RTR over the serial link. The routing, NAT and ACL changes below were made on Edge-Router.
 
-| VLAN | Emri / Roli | Subneit | Gateway | Shënime |
+- **Why isolate the guest network (VLAN 40):** To separate guest traffic (`10.65.40.0/24`) from the internal networks (`10.65.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`) while still allowing internet access.
+- **Why NAT overload on Gi0/2 and not on Gi0/1:** `GigabitEthernet0/2` holds `8.8.8.1`, so the overload was moved there and the wrong statement on `GigabitEthernet0/1` was removed.
+- **Why `ip helper-address`:** To forward DHCP requests from the client VLANs to the centralized DHCP server in VLAN 50.
+- **Why DHCP Snooping `trust` on the uplinks:** To allow legitimate DHCP messages on trunk and uplink ports while protecting against rogue DHCP servers.
+
+| VLAN | Name / Role | Subnet | Gateway | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| 40 | Guest | `10.65.40.0/24` | [DUHET KONFIRMUAR] | Izoluar me `ACL-GUEST-ISOLATION` |
-| 50 | DHCP Server | [DUHET KONFIRMUAR] | [DUHET KONFIRMUAR] | Server i dedikuar DHCP |
+| 40 | Guest | `10.65.40.0/24` | Not verified | Isolated with `ACL-GUEST-ISOLATION` |
+| 50 | DHCP Server | Not verified | Not verified | Dedicated DHCP server |
 
-## 8. Konfigurimet e shtuara
+## 8. Added Configuration (Edge-Router)
 ~~~cisco
 configure terminal
-! Shton static route për rrjetin 192.168.20.0/24 përmes next-hop 10.0.1.1
+! Static route to 192.168.20.0/24 through next hop 10.0.1.1
 ip route 192.168.20.0 255.255.255.0 10.0.1.1
-! Shton static route për rrjetin 192.168.30.0/24 përmes next-hop 10.0.1.1
+! Static route to 192.168.30.0/24 through next hop 10.0.1.1
 ip route 192.168.30.0 255.255.255.0 10.0.1.1
-! Lejon subnet-in e Guest (10.65.40.0/24) në ACL standarde të NAT-it
+! Permit the guest subnet (10.65.40.0/24) in the standard NAT ACL
 ip access-list standard NAT_TRAFFIC
  permit 10.65.40.0 0.0.0.255
 exit
-! Heq NAT overload-in e gabuar nga GigabitEthernet0/1
+! Remove the wrong NAT overload from GigabitEthernet0/1
 no ip nat inside source list NAT_TRAFFIC interface GigabitEthernet0/1 overload
-! Aktivizon NAT overload në GigabitEthernet0/2 (8.8.8.1)
+! Enable NAT overload on GigabitEthernet0/2 (8.8.8.1)
 ip nat inside source list NAT_TRAFFIC interface GigabitEthernet0/2 overload
-! Bllokon qasjen e Guest në rrjetet private dhe lejon daljen në internet
+! Block guest access to the private networks and allow internet access
 ip access-list extended ACL-GUEST-ISOLATION
  deny ip 10.65.40.0 0.0.0.255 10.65.0.0 0.0.255.255
  deny ip 10.65.40.0 0.0.0.255 172.16.0.0 0.0.15.255
@@ -83,28 +85,49 @@ end
 write memory
 ~~~
 
-## 9. Historiku i ndryshimeve
-| Pajisja | Veprimi | Çfarë saktësisht | Pse |
+## 9. Change Log
+| Device | Action | What exactly | Why |
 | :--- | :--- | :--- | :--- |
-| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | SHTUAR | Static routes për `192.168.20.0/24` dhe `192.168.30.0/24` via `10.0.1.1` | Routing mes degëve |
-| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | NDRYSHUAR | `NAT_TRAFFIC` përfshin `10.65.40.0/24`; overload te `GigabitEthernet0/2` | Dalje NAT për VLAN 40 |
-| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | HEQUR | NAT overload te `GigabitEthernet0/1` | Lidhje e gabuar inside/outside |
-| Edge-Router [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] | SHTUAR | `ACL-GUEST-ISOLATION` (extended) | Izolim i `10.65.40.0/24` |
-| Switch-at / Degët [DUHET KONFIRMUAR] | SHTUAR | DHCP Server në VLAN 50, DHCP Snooping `trust` në uplink, `ip helper-address` | Shpërndarje e centralizuar IP (`10.65.99.20`) |
+| Edge-Router | ADDED | Static routes for `192.168.20.0/24` and `192.168.30.0/24` via `10.0.1.1` | Routing between sites |
+| Edge-Router | CHANGED | `NAT_TRAFFIC` includes `10.65.40.0/24`; overload on `GigabitEthernet0/2` | NAT access for VLAN 40 |
+| Edge-Router | REMOVED | NAT overload on `GigabitEthernet0/1` | Wrong inside/outside interface |
+| Edge-Router | ADDED | `ACL-GUEST-ISOLATION` (extended) | Isolation of `10.65.40.0/24` |
+| Switches (devices not verified) | ADDED | DHCP server in VLAN 50, DHCP Snooping `trust` on uplinks, `ip helper-address` | Centralized IP assignment (`10.65.99.20`) |
 
-## 10. Rezultatet e testeve
-| Burimi | Destinacioni | Rezultati | Koment |
+## 10. Test Results
+| Source | Destination | Result | Comment |
 | :--- | :--- | :--- | :--- |
-| `PC-F2-MGMT` | `192.168.10.11` | 0% loss | Kaluar |
-| `PC-F2-MGMT` | `192.168.20.11` | 25% loss | ping-u i parë humbet gjatë ARP [DUHET KONFIRMUAR] |
-| `PC-F2-MGMT` | `192.168.20.12` | 25% loss | ping-u i parë humbet gjatë ARP [DUHET KONFIRMUAR] |
-| `PC-F2-MGMT` | `192.168.30.11` | 100% loss | PROBLEM I HAPUR |
-| `PC-GUEST` | `8.8.8.8` | 0% loss | Kaluar |
-| `PC-GUEST` | `192.168.10.11` | bllokuar | siç pritej |
-| `PC-GUEST` | `10.65.99.1` | bllokuar | siç pritej |
+| `PC-F2-MGMT` | `192.168.10.11` | 0% loss | Passed |
+| `PC-F2-MGMT` | `192.168.20.11` | 25% loss | Probably the first ping lost during ARP (not verified) |
+| `PC-F2-MGMT` | `192.168.20.12` | 25% loss | Probably the first ping lost during ARP (not verified) |
+| `PC-F2-MGMT` | `192.168.30.11` | 100% loss | Open issue |
+| `PC-GUEST` | `8.8.8.8` | 0% loss | Passed |
+| `PC-GUEST` | `192.168.10.11` | Blocked | As expected |
+| `PC-GUEST` | `10.65.99.1` | Blocked | As expected |
 
-## 11. Probleme të hapura
-- **`192.168.30.11` (100% loss):** Mbetet i paqartë shkaku i humbjes së plotë; rekomandohet kontrolli i hostit, gateway-it dhe konfigurimit të VLAN 30.
-- **SVI `Vlan40` te `Edge-Router` (`unassigned`, `up/down`):** Rekomandohet verifikimi dhe pastrimi nëse nuk përdoret.
-- **ACL e tepërt `NAT_TRAFFICE` (typo):** Rekomandohet verifikimi dhe heqja nëse është kopje e papërdorur.
-- **Përputhja e pajisjeve:** [DUHET KONFIRMUAR: a është Edge-Router = BR-RTR?] dhe konfirmimi i subnet-it të VLAN 50.
+### OSPF view from BR-DSW2
+~~~
+BR-DSW2#sh ip route ospf
+O       10.65.250.0 [110/65] via 10.65.254.1, Vlan254
+O       172.16.19.0 [110/1065] via 10.65.254.1, Vlan254
+O E2    192.168.10.0 [110/20] via 10.65.254.1, Vlan254
+O E2    192.168.20.0 [110/20] via 10.65.254.1, Vlan254
+O E2    192.168.30.0 [110/20] via 10.65.254.1, Vlan254
+
+BR-DSW2#sh ip ospf nei
+Neighbor ID     Pri   State           Address         Interface
+2.2.2.2           1   FULL/BDR        10.65.254.2     Vlan254
+10.255.255.1      1   FULL/DR         10.65.254.1     Vlan254
+~~~
+- The HQ networks appear as external type 2 routes (`O E2`, metric 20), so BR-RTR injects them into the branch OSPF domain by redistribution.
+- On the Vlan254 segment BR-RTR (`10.255.255.1`) is the DR and BR-DSW1 (`2.2.2.2`) is the BDR. BR-DSW2 is neither.
+- Vlan254 on BR-DSW2 has the address `10.65.254.3` (`show ip interface brief`).
+
+## 11. Open Issues
+- **`192.168.30.11` (100% loss):** The cause is not known yet. Check the host, its gateway and the VLAN 30 configuration.
+- **SVI `Vlan40` on Edge-Router (`unassigned`, `up/down`):** Verify it and remove it if it is not used.
+- **Unused ACL `NAT_TRAFFICE` (typo):** Verify it and remove it if it is an unused copy.
+- **VLAN 40 gateway and VLAN 50 subnet:** Not verified yet.
+- **VLAN 254 addressing:** Section 3 lists `10.65.254.0/30`, but BR-DSW2 uses `10.65.254.3` on Vlan254. In a /30, `.3` is the broadcast address, so the real mask must be wider. Check `show running-config interface vlan 254` on BR-DSW1 and BR-DSW2 and `show running-config interface GigabitEthernet0/0/0` on BR-RTR, then correct sections 3 and 5.
+- **Duplicate OSPF router IDs:** BR-DSW1 and BR-DSW2 use `2.2.2.2` and `3.3.3.3`, the same IDs as the HQ distribution switches. This is harmless only while HQ and the branch stay in separate OSPF domains. Unique router IDs would remove any ambiguity.
+- **Where `ACL-GUEST-ISOLATION` is applied:** The interface and direction are not recorded. Dist-Switch-1 also defines an ACL with this name, but it is not applied to any interface there (its VLAN 30 SVI uses a different ACL, `GUEST_ISOLATION`).

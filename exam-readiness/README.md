@@ -22,20 +22,20 @@
 - IPv6 & Wireless: IPv6 uses NDP/ICMPv6 (no ARP) and fe80::/10 link-local; 2.4 GHz uses non-overlapping channels 1, 6, 11 (20 MHz) vs. 5 GHz higher throughput/shorter range.
 - Automation, Cloud & AI: YAML uses spaces (no tabs); Northbound vs. Southbound APIs; AI/ML assists telemetry and anomaly detection without replacing core networking fundamentals.
 
-## Pyetje Shtesë Simuluese (CCNA 200-301 v1.1)
+## Additional Simulation Questions (CCNA 200-301 v1.1)
 
-### Pyetja 1 — STP & PortFast
-Një administrator aktivizon `spanning-tree portfast` në një ndërfaqe trunk mes `SW1` dhe `SW2` për të shpejtuar konvergjencën. Cili është rreziku kryesor?
-- **Përgjigje e saktë:** Rritet rreziku për loop të Layer 2 dhe broadcast storm nëse nuk ka mbrojtje përkatëse, sepse ndërfaqja kalon menjëherë në gjendjen *Forwarding* pa pritur timer-at standardë të STP-së. PortFast përdoret vetëm për portet access të hosteve.
+### Question 1 - STP and PortFast
+An administrator enables `spanning-tree portfast` on a trunk interface between `SW1` and `SW2` to speed up convergence. What is the main risk?
+- **Correct answer:** The risk of a Layer 2 loop and a broadcast storm increases if there is no matching protection, because the interface goes to the *Forwarding* state immediately without waiting for the standard STP timers. PortFast is meant only for access ports that connect to hosts.
 
-### Pyetja 2 — OSPF Neighbor Stuck
-Dy router-a OSPF në të njëjtin subnet dhe Area 0 nuk kalojnë në gjendjen `FULL` dhe mbeten të bllokuar në `EXSTART/EXCHANGE`. Cili është shkaku më i mundshëm?
-- **Përgjigje e saktë:** Mosmarrëveshje e **MTU** në ndërfaqet e lidhura (p.sh. MTU e konfiguruar ndryshe në njërën anë). Kontrollo me `show ip ospf interface`.
+### Question 2 - OSPF Neighbor Stuck
+Two OSPF routers on the same subnet and in Area 0 never reach the `FULL` state and stay stuck in `EXSTART/EXCHANGE`. What is the most likely cause?
+- **Correct answer:** An **MTU** mismatch on the connected interfaces (for example, a different MTU configured on one side). Check with `show ip ospf interface`.
 
-### Pyetja 3 — DHCP në VLAN të ndryshëm
-Hostet në `VLAN 20` (192.168.20.0/24) nuk marrin adresë IP nga një DHCP server që ndodhet në `VLAN 99` (192.168.99.10). Çfarë duhet konfiguruar në SVI/router-in e `VLAN 20`?
-- **Përgjigje e saktë:** `ip helper-address 192.168.99.10` në ndërfaqen e `VLAN 20`, pasi router-at nuk e përcjellin me broadcast kërkesën DHCP jashtë subnet-it lokal.
+### Question 3 - DHCP Across VLANs
+Hosts in `VLAN 20` (192.168.20.0/24) do not get an IP address from a DHCP server located in `VLAN 99` (192.168.99.10). What must be configured on the SVI or router of `VLAN 20`?
+- **Correct answer:** `ip helper-address 192.168.99.10` on the `VLAN 20` interface, because routers do not forward the broadcast DHCP request outside the local subnet.
 
-### Pyetja 4 — IPv6 Routing
-Një host IPv6 ka adresë globale dhe default gateway link-local (`fe80::1`), por router-i nuk dërgon Router Advertisements dhe nuk bën routing mes subneteve IPv6. Çfarë komande mungon zakonisht në router?
-- **Përgjigje e saktë:** `ipv6 unicast-routing` në *global configuration mode*.
+### Question 4 - IPv6 Routing
+An IPv6 host has a global address and a link-local default gateway (`fe80::1`), but the router does not send Router Advertisements and does not route between IPv6 subnets. Which command is usually missing on the router?
+- **Correct answer:** `ipv6 unicast-routing` in *global configuration mode*.
