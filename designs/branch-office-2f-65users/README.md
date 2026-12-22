@@ -1,4 +1,4 @@
-# Branch Office - 2 Floors, 65 Users (branch-office-2f-65users)
+﻿# Branch Office - 2 Floors, 65 Users (branch-office-2f-65users)
 
 ## 1. Purpose and Design Rationale
 This lab models a two-floor branch office (Branch-2F) supporting 65 users for a CCNA 200-301 portfolio (ccna-200-301-lab).
@@ -148,37 +148,23 @@ GigabitEthernet0/0/0 is up, line protocol is up
 - **Duplicate OSPF router IDs:** BR-DSW1 and BR-DSW2 use `2.2.2.2` and `3.3.3.3`, the same IDs as the HQ distribution switches. This is harmless only while HQ and the branch stay in separate OSPF domains. Unique router IDs would remove any ambiguity.
 - **Where `ACL-GUEST-ISOLATION` is applied:** The interface and direction are not recorded. Dist-Switch-1 also defines an ACL with this name, but it is not applied to any interface there (its VLAN 30 SVI uses a different ACL, `GUEST_ISOLATION`).
 
-## Pika 1 & 2 — Mbyllja e dokumentimit (DHCP Relay, Snooping, BPDU Guard, Subnetting)
-- **DHCP Relay & Snooping:** **VLAN 10** dhe **VLAN 99** me `ip helper-address` dhe **DHCP Snooping** (`trust` në **Trunk** / **Uplink**).
-- **Port Security / BPDU Guard:** `err-disabled` te `BR-ASW1` `Fa0/7` (verifikim dhe rikthim me `shutdown` / `no shutdown` pasi të hiqet burimi i **BPDU**).
-- **Subnetting Seria 3:** E mbyllur dhe e lidhur me dokumentimin e **Branch**.
-- **Sinkronizimi Git:** Bazuar në `origin/main` (`f1478d7`) pa `--force`.
+## 12. Points 1 & 2 — Documentation Wrap-up (DHCP Relay, Snooping, BPDU Guard, Subnetting)
 
-```cisco
-show ip dhcp snooping
-show interfaces status err-disabled
-show ip route
-## Pika 1 & 2 — Mbyllja e plotë e dokumentimit (DHCP Relay, Snooping, BPDU Guard, Subnetting)
-
-### 1. DHCP Relay & zgjidhja e Route Overlap (VLAN 10 & VLAN 99)
-- **Problemi:** **DHCP** **Relay** për **VLAN 10** dhe **VLAN 99** hasi në mbivendosje/rrëmbim rruge (**Route Hijacking** / **Overlap**) nga **HQ** nëpërmjet **OSPF** (Open Shortest Path First), duke penguar marrjen e saktë të **IP Address** dhe **Default Gateway** nga **Server DHCP** (`10.65.50.10`).
-- **Zgjidhja:** U shtuan **Static Route** specifike në `BR-RTR` (`10.65.10.0/24` dhe `10.65.99.0/24` drejt `10.65.254.2`) për të mbrojtur fluksin e **DHCP** **Relay**.
-- **Verifikimi:** Klientët `PC-F1-DATA`, `PC-F2-DATA`, `PC-F1-MGMT` dhe `PC-F2-MGMT` morën **IP Address** dhe **Gateway** saktë.
+### 1. DHCP Relay & Route Overlap Resolution (VLAN 10 & VLAN 99)
+- **Issue:** DHCP Relay for VLAN 10 and VLAN 99 encountered route overlap/hijacking from HQ via OSPF, preventing clients from receiving IP addresses and default gateways from the DHCP server (10.65.50.10).
+- **Resolution:** Added targeted static routes on BR-RTR (10.65.10.0/24 and 10.65.99.0/24 via 10.65.254.2) to protect the DHCP Relay traffic path.
+- **Verification:** Client hosts (PC-F1-DATA, PC-F2-DATA, PC-F1-MGMT, PC-F2-MGMT) received valid IP addresses and gateways.
 
 ### 2. Layer 2 Security — DHCP Snooping
-- **Shtrirja:** Aktivizuar dhe verifikuar në `BR-DSW1`, `BR-ASW1` dhe `BR-ASW2` me **Trust** në **Trunk** / **Uplink** drejt **Gateway**/**DHCP** path.
-- **Kufizimi i simulimit:** Në **Packet Tracer**, **DHCP Snooping** **Binding Table** mund të shfaqë `operational: none` ose `Lease 0` edhe kur funksioni është aktiv; kjo u dokumentua si kufizim mjedisi, jo defekt konfigurimi.
+- **Scope:** Enabled and verified on BR-DSW1, BR-ASW1, and BR-ASW2 with ip dhcp snooping trust configured on Trunk/Uplink ports toward the gateway/DHCP path.
+- **Simulation Note:** In Packet Tracer, the DHCP Snooping binding table may display operational: none or Lease 0 despite active configuration.
 
-### 3. BPDU Guard — Si u shtua, u lidh, u konfigurua dhe u testua (`BR-ASW1` `Fa0/7`)
-1. **Shtimi i pajisjes:** Në topologji u shtua një **Switch** i dytë testues (`2960-24TT`), i emërtuar `SW-ROGUE`, për të simuluar një **Rogue Switch** që dërgon **BPDU** (Bridge Protocol Data Unit).
-2. **Lidhja fizike:** U lidh `BR-ASW1` (`FastEthernet0/7`) me `SW-ROGUE` (`FastEthernet0/1`) me kabllo **Copper Straight-Through** (pas provës fillestare me **PC**, e cila nuk gjeneron **BPDU**).
-3. **Konfigurimi në `BR-ASW1`:**
-   ```cisco
-   configure terminal
-   interface FastEthernet0/7
-    switchport mode access
-    switchport access vlan 10
-    spanning-tree portfast
-    spanning-tree bpduguard enable
-    no shutdown
-   end
+### 3. BPDU Guard Test & Recovery (BR-ASW1, FastEthernet0/7)
+- **Device & Cabling:** Added a test switch (SW-ROGUE, 2960-24TT) connected to BR-ASW1 FastEthernet0/7 using a Copper Straight-Through cable.
+- **Configuration & Verification:** Configured Access mode, VLAN 10, PortFast, and BPDU Guard; verified err-disabled transition along with %CDP-4-NATIVE_VLAN_MISMATCH, %SPANTREE-2-BLOCK_BPDUGUARD, and %PM-4-ERR_DISABLE.
+- **Recovery:** Disconnected SW-ROGUE, recovered FastEthernet0/7 using shutdown / no shutdown, and saved with write memory.
+
+### 4. Subnetting Series 3 & Git Baseline
+- **VLAN 40 (10.65.40.0/24):** 254 usable hosts (10.65.40.1 - 10.65.40.254, broadcast 10.65.40.255).
+- **GRE Tunnel (172.16.19.0/30):** 2 usable hosts (172.16.19.1 - 172.16.19.2, broadcast 172.16.19.3).
+- **Git Baseline:** Synchronized on origin/main without --force.
