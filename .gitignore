@@ -1,3 +1,7 @@
 ﻿*.tmp
 *.bak
 .DS_Store
+
+# Local Notebook sync files
+Master_Topologjia_CCNA.txt
+sync.ps1
