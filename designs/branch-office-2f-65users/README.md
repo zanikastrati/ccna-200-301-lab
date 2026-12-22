@@ -147,3 +147,14 @@ GigabitEthernet0/0/0 is up, line protocol is up
 - **VLAN 40 gateway and VLAN 50 subnet:** Not verified yet.
 - **Duplicate OSPF router IDs:** BR-DSW1 and BR-DSW2 use `2.2.2.2` and `3.3.3.3`, the same IDs as the HQ distribution switches. This is harmless only while HQ and the branch stay in separate OSPF domains. Unique router IDs would remove any ambiguity.
 - **Where `ACL-GUEST-ISOLATION` is applied:** The interface and direction are not recorded. Dist-Switch-1 also defines an ACL with this name, but it is not applied to any interface there (its VLAN 30 SVI uses a different ACL, `GUEST_ISOLATION`).
+
+## Pika 1 & 2 — Mbyllja e dokumentimit (DHCP Relay, Snooping, BPDU Guard, Subnetting)
+- **DHCP Relay & Snooping:** **VLAN 10** dhe **VLAN 99** me `ip helper-address` dhe **DHCP Snooping** (`trust` në **Trunk** / **Uplink**).
+- **Port Security / BPDU Guard:** `err-disabled` te `BR-ASW1` `Fa0/7` (verifikim dhe rikthim me `shutdown` / `no shutdown` pasi të hiqet burimi i **BPDU**).
+- **Subnetting Seria 3:** E mbyllur dhe e lidhur me dokumentimin e **Branch**.
+- **Sinkronizimi Git:** Bazuar në `origin/main` (`f1478d7`) pa `--force`.
+
+```cisco
+show ip dhcp snooping
+show interfaces status err-disabled
+show ip route
