@@ -158,3 +158,27 @@ GigabitEthernet0/0/0 is up, line protocol is up
 show ip dhcp snooping
 show interfaces status err-disabled
 show ip route
+## Pika 1 & 2 — Mbyllja e plotë e dokumentimit (DHCP Relay, Snooping, BPDU Guard, Subnetting)
+
+### 1. DHCP Relay & zgjidhja e Route Overlap (VLAN 10 & VLAN 99)
+- **Problemi:** **DHCP** **Relay** për **VLAN 10** dhe **VLAN 99** hasi në mbivendosje/rrëmbim rruge (**Route Hijacking** / **Overlap**) nga **HQ** nëpërmjet **OSPF** (Open Shortest Path First), duke penguar marrjen e saktë të **IP Address** dhe **Default Gateway** nga **Server DHCP** (`10.65.50.10`).
+- **Zgjidhja:** U shtuan **Static Route** specifike në `BR-RTR` (`10.65.10.0/24` dhe `10.65.99.0/24` drejt `10.65.254.2`) për të mbrojtur fluksin e **DHCP** **Relay**.
+- **Verifikimi:** Klientët `PC-F1-DATA`, `PC-F2-DATA`, `PC-F1-MGMT` dhe `PC-F2-MGMT` morën **IP Address** dhe **Gateway** saktë.
+
+### 2. Layer 2 Security — DHCP Snooping
+- **Shtrirja:** Aktivizuar dhe verifikuar në `BR-DSW1`, `BR-ASW1` dhe `BR-ASW2` me **Trust** në **Trunk** / **Uplink** drejt **Gateway**/**DHCP** path.
+- **Kufizimi i simulimit:** Në **Packet Tracer**, **DHCP Snooping** **Binding Table** mund të shfaqë `operational: none` ose `Lease 0` edhe kur funksioni është aktiv; kjo u dokumentua si kufizim mjedisi, jo defekt konfigurimi.
+
+### 3. BPDU Guard — Si u shtua, u lidh, u konfigurua dhe u testua (`BR-ASW1` `Fa0/7`)
+1. **Shtimi i pajisjes:** Në topologji u shtua një **Switch** i dytë testues (`2960-24TT`), i emërtuar `SW-ROGUE`, për të simuluar një **Rogue Switch** që dërgon **BPDU** (Bridge Protocol Data Unit).
+2. **Lidhja fizike:** U lidh `BR-ASW1` (`FastEthernet0/7`) me `SW-ROGUE` (`FastEthernet0/1`) me kabllo **Copper Straight-Through** (pas provës fillestare me **PC**, e cila nuk gjeneron **BPDU**).
+3. **Konfigurimi në `BR-ASW1`:**
+   ```cisco
+   configure terminal
+   interface FastEthernet0/7
+    switchport mode access
+    switchport access vlan 10
+    spanning-tree portfast
+    spanning-tree bpduguard enable
+    no shutdown
+   end
