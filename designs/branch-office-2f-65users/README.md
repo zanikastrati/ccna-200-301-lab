@@ -1,4 +1,4 @@
-﻿# Branch Office - 2 Floors, 65 Users (branch-office-2f-65users)
+# Branch Office - 2 Floors, 65 Users (branch-office-2f-65users)
 
 ## 1. Purpose and Design Rationale
 This lab models a two-floor branch office (Branch-2F) supporting 65 users for a CCNA 200-301 portfolio (ccna-200-301-lab).
@@ -148,23 +148,89 @@ GigabitEthernet0/0/0 is up, line protocol is up
 - **Duplicate OSPF router IDs:** BR-DSW1 and BR-DSW2 use `2.2.2.2` and `3.3.3.3`, the same IDs as the HQ distribution switches. This is harmless only while HQ and the branch stay in separate OSPF domains. Unique router IDs would remove any ambiguity.
 - **Where `ACL-GUEST-ISOLATION` is applied:** The interface and direction are not recorded. Dist-Switch-1 also defines an ACL with this name, but it is not applied to any interface there (its VLAN 30 SVI uses a different ACL, `GUEST_ISOLATION`).
 
-## 12. Points 1 & 2 — Documentation Wrap-up (DHCP Relay, Snooping, BPDU Guard, Subnetting)
+## 12. Points 1 & 2 — Full Engineering Documentation (DHCP Relay, Snooping, BPDU Guard, Subnetting)
 
-### 1. DHCP Relay & Route Overlap Resolution (VLAN 10 & VLAN 99)
-- **Issue:** DHCP Relay for VLAN 10 and VLAN 99 encountered route overlap/hijacking from HQ via OSPF, preventing clients from receiving IP addresses and default gateways from the DHCP server (10.65.50.10).
-- **Resolution:** Added targeted static routes on BR-RTR (10.65.10.0/24 and 10.65.99.0/24 via 10.65.254.2) to protect the DHCP Relay traffic path.
-- **Verification:** Client hosts (PC-F1-DATA, PC-F2-DATA, PC-F1-MGMT, PC-F2-MGMT) received valid IP addresses and gateways.
+### 1. DHCP Relay & Route Overlap / Hijacking Resolution (VLAN 10, VLAN 99)
+- **Root Cause & Rationale:** DHCP Relay traffic for VLAN 10 and VLAN 99 experienced route overlap/hijacking via OSPF from HQ, disrupting reliable IP address and default gateway assignment from the DHCP server (`10.65.50.10` [TO BE CONFIRMED]). Targeted static routes on `BR-RTR` were selected as an immediate containment measure to pin the branch return/relay path without altering the broader OSPF design before verification.
+- **Affected Devices & CLI Configuration:** `BR-RTR` (prefixes `10.65.10.0/24` and `10.65.99.0/24`, next-hop `10.65.254.2` [TO BE CONFIRMED]).
+
+~~~cisco
+configure terminal
+ip route 10.65.10.0 255.255.255.0 10.65.254.2
+ip route 10.65.99.0 255.255.255.0 10.65.254.2
+end
+write memory
+~~~
+
+- **Verification Commands & Outputs:** Client endpoints (`PC-F1-DATA`, `PC-F2-DATA`, `PC-F1-MGMT`, `PC-F2-MGMT`) received valid IP addresses and default gateways after containment; routing and interface states were confirmed.
+
+~~~cisco
+show ip route
+show ip interface brief
+~~~
 
 ### 2. Layer 2 Security — DHCP Snooping
-- **Scope:** Enabled and verified on BR-DSW1, BR-ASW1, and BR-ASW2 with ip dhcp snooping trust configured on Trunk/Uplink ports toward the gateway/DHCP path.
-- **Simulation Note:** In Packet Tracer, the DHCP Snooping binding table may display operational: none or Lease 0 despite active configuration.
+- **Root Cause & Rationale:** Untrusted downstream access ports expose the branch to rogue DHCP servers and IP/MAC spoofing. DHCP Snooping was enabled across the distribution and access layers with trust restricted strictly to trunk/uplink paths toward the gateway and DHCP infrastructure.
+- **Affected Devices & CLI Configuration:** `BR-DSW1`, `BR-ASW1`, `BR-ASW2`.
 
-### 3. BPDU Guard Test & Recovery (BR-ASW1, FastEthernet0/7)
-- **Device & Cabling:** Added a test switch (SW-ROGUE, 2960-24TT) connected to BR-ASW1 FastEthernet0/7 using a Copper Straight-Through cable.
-- **Configuration & Verification:** Configured Access mode, VLAN 10, PortFast, and BPDU Guard; verified err-disabled transition along with %CDP-4-NATIVE_VLAN_MISMATCH, %SPANTREE-2-BLOCK_BPDUGUARD, and %PM-4-ERR_DISABLE.
-- **Recovery:** Disconnected SW-ROGUE, recovered FastEthernet0/7 using shutdown / no shutdown, and saved with write memory.
+~~~cisco
+configure terminal
+ip dhcp snooping
+ip dhcp snooping vlan 10,99
+no ip dhcp snooping information option
+interface range GigabitEthernet0/1 - 2
+ ip dhcp snooping trust
+exit
+end
+write memory
+~~~
 
-### 4. Subnetting Series 3 & Git Baseline
-- **VLAN 40 (10.65.40.0/24):** 254 usable hosts (10.65.40.1 - 10.65.40.254, broadcast 10.65.40.255).
-- **GRE Tunnel (172.16.19.0/30):** 2 usable hosts (172.16.19.1 - 172.16.19.2, broadcast 172.16.19.3).
-- **Git Baseline:** Synchronized on origin/main without --force.
+- **Verification Commands & Outputs:** DHCP Snooping remained active on VLAN 10 and VLAN 99 with trusted uplinks; in Packet Tracer, binding tables may still report `operational: none` or `Lease 0` as a simulator limitation rather than a policy failure.
+
+~~~cisco
+show ip dhcp snooping
+show ip dhcp snooping binding
+~~~
+
+### 3. BPDU Guard Lab, Cabling & Recovery (`BR-ASW1`, `BR-ASW2`, `SW-ROGUE`)
+- **Root Cause & Rationale:** PortFast accelerates access-port convergence, so enabling BPDU Guard is required to shut down ports that receive unexpected BPDUs. An initial test with a PC did not trigger BPDU Guard because end hosts do not send BPDUs; adding a rogue switch (`SW-ROGUE`, `2960-24TT`) and cabling `SW-ROGUE` (`FastEthernet0/1` [TO BE CONFIRMED]) to `BR-ASW1` (`FastEthernet0/7`) via Copper Straight-Through reproduced the fault.
+- **Affected Devices & CLI Configuration:** `BR-ASW1` (`FastEthernet0/7`), `BR-ASW2` (baseline access hardening), `SW-ROGUE` (test rogue switch).
+
+~~~cisco
+configure terminal
+interface FastEthernet0/7
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface range FastEthernet0/1 - 24
+ spanning-tree bpduguard enable
+exit
+end
+write memory
+~~~
+
+- **Verification Commands & Outputs:** `FastEthernet0/7` on `BR-ASW1` transitioned to `err-disabled` with `%SPANTREE-2-BLOCK_BPDUGUARD`, `%PM-4-ERR_DISABLE`, and `%CDP-4-NATIVE_VLAN_MISMATCH`. After removing `SW-ROGUE`, recovery used `shutdown` followed by `no shutdown` on `FastEthernet0/7`.
+
+~~~cisco
+show interfaces status err-disabled
+show spanning-tree inconsistentports
+show log
+~~~
+
+### 4. Subnetting Series 3 & Section 11 Diagnostic Baseline (`192.168.30.11`)
+- **Root Cause & Rationale:** Validated VLAN 40 (`10.65.40.0/24`, 254 usable hosts) and GRE Tunnel (`172.16.19.0/30`, 2 usable hosts). Section 11 (100% packet loss to `192.168.30.11`) remains queued for live L3/L2 output capture across `BR-RTR`, `BR-DSW1`, `BR-ASW1`, and `BR-ASW2`.
+
+~~~cisco
+show ip route 192.168.30.11
+show ip arp | include 192.168.30
+show ip access-lists
+show interfaces trunk
+~~~
+
+### 5. CCNA Exam Takeaways
+- Static routes (`AD 1`) preempt OSPF (`AD 110`) for overlapping prefixes, which can mask upstream routing defects if left undocumented.
+- DHCP Snooping trust must be applied on uplink/trunk ports; Option 82 handling (`ip dhcp snooping information option`) can affect relay behavior in enterprise deployments.
+- PortFast without BPDU Guard weakens edge protection; `err-disabled` recovery requires removing the offending BPDU source before `shutdown` / `no shutdown` or automatic `errdisable recovery`.
