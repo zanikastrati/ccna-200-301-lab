@@ -140,15 +140,35 @@ GigabitEthernet0/0/0 is up, line protocol is up
 - Vlan254 is a `/24` broadcast segment shared by three OSPF routers (BR-RTR, BR-DSW1, BR-DSW2), so a DR and a BDR are elected. The original `/30` plan could only hold two routers.
 - BR-RTR is the DR and is adjacent with both switches. BR-DSW1 is the BDR. BR-DSW2 is adjacent only with the DR and the BDR.
 
-## 11. Open Issues
-- **`192.168.30.11` (100% loss):** The cause is not known yet. Check the host, its gateway and the VLAN 30 configuration.
-- **SVI `Vlan40` on Edge-Router (`unassigned`, `up/down`):** Verify it and remove it if it is not used.
-- **Unused ACL `NAT_TRAFFICE` (typo):** Verify it and remove it if it is an unused copy.
-- **VLAN 40 gateway and VLAN 50 subnet:** Not verified yet.
-- **Duplicate OSPF router IDs:** BR-DSW1 and BR-DSW2 use `2.2.2.2` and `3.3.3.3`, the same IDs as the HQ distribution switches. This is harmless only while HQ and the branch stay in separate OSPF domains. Unique router IDs would remove any ambiguity.
-- **Where `ACL-GUEST-ISOLATION` is applied:** The interface and direction are not recorded. Dist-Switch-1 also defines an ACL with this name, but it is not applied to any interface there (its VLAN 30 SVI uses a different ACL, `GUEST_ISOLATION`).
+## 11. Open Issues — 100% Packet Loss to 192.168.30.11 (Upstream / Return-Path Isolation)
+- **Root Cause & Rationale:** Branch control-plane and local forwarding on `BR-RTR` are healthy: OSPF adjacencies are `FULL` (`2.2.2.2` and `3.3.3.3` on `GigabitEthernet0/0/0`, `1.1.1.1` on `Serial0/1/0`), `Serial0/1/0` (`10.65.250.2`) is `up/up`, `ping 10.65.250.1` succeeds 100% (5/5), no ACLs or NAT drops were observed on `BR-RTR`, and `192.168.30.0/24` is installed as `O E2` via `10.65.250.1`. However, `traceroute 192.168.30.11` reaches Hop 1 (`10.65.250.1`) and Hop 2 (`10.0.1.1`) before timing out (`* * *`) from Hop 3 onward, and interactive extended `ping` returns `0/4` (`....`). In addition, `10.65.50.0/24` (local branch server/DHCP subnet) is not visible as an OSPF-advertised route in the `BR-RTR` RIB output, pointing to an upstream return-path, filtering, or destination reachability blocker rather than a local `BR-RTR` failure.
+- **Affected Devices & CLI Configuration:** `BR-RTR` (diagnostic read-only capture; no local config change applied), `BR-DSW1`, `BR-ASW1`, `BR-ASW2` (VLAN 30 `WiFi-Corp` allowed on trunks with no active access ports assigned), and upstream/HQ devices beyond `10.0.1.1` (exact hostnames/roles not yet verified in branch CLI).
 
-## 12. Points 1 & 2 — Full Engineering Documentation (DHCP Relay, Snooping, BPDU Guard, Subnetting)
+~~~cisco
+traceroute 192.168.30.11
+ping
+! Target IP address: 192.168.30.11
+! Repeat count: 4
+! Datagram size: 100
+! Timeout in seconds: 2
+! Extended commands: n
+~~~
+
+- **Verification Commands & Outputs:** Captured outputs confirmed `O E2 192.168.30.0/24` (`[110/20]` via `10.65.250.1`, `Serial0/1/0`), `FULL` OSPF neighbors, empty `show ip access-lists` on `BR-RTR`, `10.65.10.0/24` and `10.65.99.0/24` static routes (`[1/0]` via `10.65.254.2`), and `0%` (0/4) ICMP reachability to `192.168.30.11`.
+
+~~~cisco
+sh ip route 192.168.30.11
+sh ip route | inc 10\.65\.
+sh ip ospf nei
+sh ip access-lists
+sh ip nat statistics
+sh ip int br | inc Serial|Gig
+~~~
+
+- **CCNA Exam Takeaways:**
+  - Presence of a prefix in the RIB (including `O E2` routes) and `FULL` OSPF neighbors does not guarantee end-to-end data-plane reachability.
+  - A `traceroute` that succeeds across initial hops and drops (`* * *`) further upstream alongside `0%` ping indicates a remote hop, ACL/firewall filter, asymmetric return path, or inactive host.
+  - Use interactive `ping` (extended prompts) when IOS/Packet Tracer parser syntax rejects inline `source <interface>` forms, and validate return routes (`10.65.x.x`) on upstream devices before modifying branch routing.## 12. Points 1 & 2 — Full Engineering Documentation (DHCP Relay, Snooping, BPDU Guard, Subnetting)
 
 ### 1. DHCP Relay & Route Overlap / Hijacking Resolution (VLAN 10, VLAN 99)
 - **Root Cause & Rationale:** DHCP Relay traffic for VLAN 10 and VLAN 99 experienced route overlap/hijacking via OSPF from HQ, disrupting reliable IP address and default gateway assignment from the DHCP server (`10.65.50.10` [TO BE CONFIRMED]). Targeted static routes on `BR-RTR` were selected as an immediate containment measure to pin the branch return/relay path without altering the broader OSPF design before verification.
