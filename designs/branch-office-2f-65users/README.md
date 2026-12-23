@@ -254,3 +254,26 @@ show interfaces trunk
 - Static routes (`AD 1`) preempt OSPF (`AD 110`) for overlapping prefixes, which can mask upstream routing defects if left undocumented.
 - DHCP Snooping trust must be applied on uplink/trunk ports; Option 82 handling (`ip dhcp snooping information option`) can affect relay behavior in enterprise deployments.
 - PortFast without BPDU Guard weakens edge protection; `err-disabled` recovery requires removing the offending BPDU source before `shutdown` / `no shutdown` or automatic `errdisable recovery`.
+## Section 11 — Lab Note: Temporary Removal of enable secret
+
+### 1. Root Cause & Rationale
+- During active troubleshooting of packet loss toward 192.168.30.11 and Access-Switch-1 access checks, enable secret was temporarily removed on lab devices to speed up CLI navigation.
+- This is strictly a temporary lab workaround and must be reverted during final hardening.
+
+### 2. Affected Devices & CLI Configuration
+- Affected lab devices: Edge-Router, Dist-Switch-2, Access-Switch-1 (pending full verification).
+~~~cisco
+enable
+configure terminal
+no enable secret
+end
+write memory
+~~~
+
+### 3. Verification Commands & Outputs
+~~~cisco
+show running-config
+~~~
+
+### 4. CCNA Exam Takeaways
+- Never treat lab shortcuts (no enable secret) as a final baseline; always restore strong authentication (enable secret, service password-encryption, SSH login local) after troubleshooting.
