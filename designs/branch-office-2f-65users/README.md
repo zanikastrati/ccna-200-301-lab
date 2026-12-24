@@ -197,3 +197,36 @@ show running-config
 
 ### 4. CCNA Exam Takeaways
 - Never treat lab shortcuts (no enable secret) as a final baseline; always restore strong authentication (enable secret, service password-encryption, SSH login local) after troubleshooting.
+
+## Audit Passes 3-5 & Documentation Closure (Branch Office 2F)
+
+### Root Cause & Rationale
+- Closed Audit Passes 3-5 (Layer 3 routing/NAT/ACL, Services/DHCP/NTP, and Security/Hardening) without reopening Section 11 (which remains Open / Escalated).
+- Documented verified findings, unverified items (10.65.50.10 UNVERIFIED, SW-ROGUE Fa0/1 UNVERIFIED / disconnected), NAT_TRAFFICE naming check, unused Vlan40 state, and temporary lab note regarding enable secret prior to baseline finalization.
+
+### Affected Devices & CLI Configuration
+- Affected devices: BR-RTR, Edge-Router, BR-DSW1, BR-DSW2, Server DHCP, SW-ROGUE (unplugged).
+~~~cisco
+enable
+show ip interface brief
+show ip route
+show ip ospf neighbor
+show ip nat statistics
+show access-lists
+show ntp status
+show ip dhcp snooping
+show ip dhcp snooping binding
+show ip arp
+write memory
+~~~
+
+### Verification Commands & Outputs
+- BR-DSW1 & BR-DSW2: DHCP snooping enabled on VLANs 10,20,30,40,50,99,254 (operational: none); BR-DSW1 ARP confirms HSRP VIPs 10.65.10.1 and 10.65.99.1, plus SVIs 10.65.10.2, 10.65.99.2, 10.65.254.2.
+- Edge-Router: NTP synchronized (stratum 2, ref 8.8.8.8); Vlan40 administratively down; VTY-MGMT-ONLY has 30 deny any before 40 permit 10.65.99.0 (review ordering before baseline); NAT_TRAFFIC includes 10.65.40.0/255.
+- Server DHCP: POOL-DATA-10, POOL-MGMT-99, and incomplete serverPool (0.0.0.0 gateway/DNS on 10.65.50.0/24).
+- SW-ROGUE Fa0/1: UNVERIFIED (cable removed in prior test; switch remains unconnected).
+
+### CCNA Exam Takeaways / Traps
+- Named ACL sequence ordering matters: a deny any entry before a permit statement prevents matching traffic from ever being evaluated.
+- Distinguish DHCP snooping administrative enablement from operational state and verify ARP vs binding tables before enabling DAI.
+- Treat no enable secret strictly as a temporary lab workaround and restore strong credentials before baseline sign-off.
