@@ -140,120 +140,40 @@ GigabitEthernet0/0/0 is up, line protocol is up
 - Vlan254 is a `/24` broadcast segment shared by three OSPF routers (BR-RTR, BR-DSW1, BR-DSW2), so a DR and a BDR are elected. The original `/30` plan could only hold two routers.
 - BR-RTR is the DR and is adjacent with both switches. BR-DSW1 is the BDR. BR-DSW2 is adjacent only with the DR and the BDR.
 
-## 11. Open Issues — 100% Packet Loss to 192.168.30.11 (Upstream / Return-Path Isolation)
-- **Root Cause & Rationale:** Branch control-plane and local forwarding on `BR-RTR` are healthy: OSPF adjacencies are `FULL` (`2.2.2.2` and `3.3.3.3` on `GigabitEthernet0/0/0`, `1.1.1.1` on `Serial0/1/0`), `Serial0/1/0` (`10.65.250.2`) is `up/up`, `ping 10.65.250.1` succeeds 100% (5/5), no ACLs or NAT drops were observed on `BR-RTR`, and `192.168.30.0/24` is installed as `O E2` via `10.65.250.1`. However, `traceroute 192.168.30.11` reaches Hop 1 (`10.65.250.1`) and Hop 2 (`10.0.1.1`) before timing out (`* * *`) from Hop 3 onward, and interactive extended `ping` returns `0/4` (`....`). In addition, `10.65.50.0/24` (local branch server/DHCP subnet) is not visible as an OSPF-advertised route in the `BR-RTR` RIB output, pointing to an upstream return-path, filtering, or destination reachability blocker rather than a local `BR-RTR` failure.
-- **Affected Devices & CLI Configuration:** `BR-RTR` (diagnostic read-only capture; no local config change applied), `BR-DSW1`, `BR-ASW1`, `BR-ASW2` (VLAN 30 `WiFi-Corp` allowed on trunks with no active access ports assigned), and upstream/HQ devices beyond `10.0.1.1` (exact hostnames/roles not yet verified in branch CLI).
+## 11. Open Issues — 100% Packet Loss to 192.168.30.11 (Status: Open / Escalated)
+- **Root Cause & Rationale:** End-to-end reachability to `192.168.30.11` remains unconfirmed (Status: **Open / Escalated**). Adding the return route `ip route 10.65.0.0 255.255.0.0 10.65.250.2` on `Edge-Router` (`wr`) did not restore ICMP replies (`ping 192.168.30.11` remained `0/5`). `Dist-Switch-1` has valid RIB entries (`0.0.0.0/0` via `10.0.0.2` and connected `10.0.0.0/30` on `GigabitEthernet0/1`), yet PC `192.168.30.50` (GW `192.168.30.1`) received `Destination host unreachable` from `192.168.30.2` when pinging `10.0.0.2`. Furthermore, `192.168.30.11` is absent from `Access-Switch-1` DHCP snooping bindings (only `.50` and `.52` appear in VLAN 30), and `Access-Switch-1` / `Access-Switch-2` failed `ping 192.168.30.50` (`0/5`). Temporary lab workaround note: `enable secret` was removed on lab devices to speed up troubleshooting and must be restored before final baseline.
+- **Affected Devices & CLI Configuration:** `Edge-Router` (return route added), `Dist-Switch-2` (`GUEST_ISOLATION` on `Vlan30`, `Po1(SU)` LACP), `Dist-Switch-1` (RIB verified), `Access-Switch-1` & `Access-Switch-2` (L2/DAI/bindings checked; target host unconfirmed).
 
 ~~~cisco
-traceroute 192.168.30.11
-ping
-! Target IP address: 192.168.30.11
-! Repeat count: 4
-! Datagram size: 100
-! Timeout in seconds: 2
-! Extended commands: n
-~~~
-
-- **Verification Commands & Outputs:** Captured outputs confirmed `O E2 192.168.30.0/24` (`[110/20]` via `10.65.250.1`, `Serial0/1/0`), `FULL` OSPF neighbors, empty `show ip access-lists` on `BR-RTR`, `10.65.10.0/24` and `10.65.99.0/24` static routes (`[1/0]` via `10.65.254.2`), and `0%` (0/4) ICMP reachability to `192.168.30.11`.
-
-~~~cisco
-sh ip route 192.168.30.11
-sh ip route | inc 10\.65\.
-sh ip ospf nei
-sh ip access-lists
-sh ip nat statistics
-sh ip int br | inc Serial|Gig
-~~~
-
-- **CCNA Exam Takeaways:**
-  - Presence of a prefix in the RIB (including `O E2` routes) and `FULL` OSPF neighbors does not guarantee end-to-end data-plane reachability.
-  - A `traceroute` that succeeds across initial hops and drops (`* * *`) further upstream alongside `0%` ping indicates a remote hop, ACL/firewall filter, asymmetric return path, or inactive host.
-  - Use interactive `ping` (extended prompts) when IOS/Packet Tracer parser syntax rejects inline `source <interface>` forms, and validate return routes (`10.65.x.x`) on upstream devices before modifying branch routing.## 12. Points 1 & 2 — Full Engineering Documentation (DHCP Relay, Snooping, BPDU Guard, Subnetting)
-
-### 1. DHCP Relay & Route Overlap / Hijacking Resolution (VLAN 10, VLAN 99)
-- **Root Cause & Rationale:** DHCP Relay traffic for VLAN 10 and VLAN 99 experienced route overlap/hijacking via OSPF from HQ, disrupting reliable IP address and default gateway assignment from the DHCP server (`10.65.50.10` [TO BE CONFIRMED]). Targeted static routes on `BR-RTR` were selected as an immediate containment measure to pin the branch return/relay path without altering the broader OSPF design before verification.
-- **Affected Devices & CLI Configuration:** `BR-RTR` (prefixes `10.65.10.0/24` and `10.65.99.0/24`, next-hop `10.65.254.2` [TO BE CONFIRMED]).
-
-~~~cisco
+! Edge-Router (return path added during troubleshooting)
 configure terminal
-ip route 10.65.10.0 255.255.255.0 10.65.254.2
-ip route 10.65.99.0 255.255.255.0 10.65.254.2
+ip route 10.65.0.0 255.255.0.0 10.65.250.2
 end
 write memory
+
+! Temporary lab workaround reminder (revert before final baseline)
+! configure terminal
+! enable secret <STRONG_SECRET>
+! end
+! write memory
 ~~~
 
-- **Verification Commands & Outputs:** Client endpoints (`PC-F1-DATA`, `PC-F2-DATA`, `PC-F1-MGMT`, `PC-F2-MGMT`) received valid IP addresses and default gateways after containment; routing and interface states were confirmed.
+- **Verification Commands & Outputs:** `Edge-Router` OSPF neighbors (`2.2.2.2`, `3.3.3.3`, `10.255.255.1`) are `FULL`; `Dist-Switch-2` shows `Po1(SU)` with `Fa0/1(P)` and `Fa0/2(P)`; `Access-Switch-1` shows `DAI` active on VLANs 10/20/30 (`0` drops) and no binding for `192.168.30.11`; `ping 192.168.30.11` returned `0/5` (`0%`).
 
 ~~~cisco
-show ip route
-show ip interface brief
-~~~
-
-### 2. Layer 2 Security — DHCP Snooping
-- **Root Cause & Rationale:** Untrusted downstream access ports expose the branch to rogue DHCP servers and IP/MAC spoofing. DHCP Snooping was enabled across the distribution and access layers with trust restricted strictly to trunk/uplink paths toward the gateway and DHCP infrastructure.
-- **Affected Devices & CLI Configuration:** `BR-DSW1`, `BR-ASW1`, `BR-ASW2`.
-
-~~~cisco
-configure terminal
-ip dhcp snooping
-ip dhcp snooping vlan 10,99
-no ip dhcp snooping information option
-interface range GigabitEthernet0/1 - 2
- ip dhcp snooping trust
-exit
-end
-write memory
-~~~
-
-- **Verification Commands & Outputs:** DHCP Snooping remained active on VLAN 10 and VLAN 99 with trusted uplinks; in Packet Tracer, binding tables may still report `operational: none` or `Lease 0` as a simulator limitation rather than a policy failure.
-
-~~~cisco
-show ip dhcp snooping
+show ip route 10.65.0.0 255.255.0.0
+show ip ospf nei
+show access-lists
+show etherchannel sum
+show ip arp inspection
 show ip dhcp snooping binding
+ping 192.168.30.11
 ~~~
 
-### 3. BPDU Guard Lab, Cabling & Recovery (`BR-ASW1`, `BR-ASW2`, `SW-ROGUE`)
-- **Root Cause & Rationale:** PortFast accelerates access-port convergence, so enabling BPDU Guard is required to shut down ports that receive unexpected BPDUs. An initial test with a PC did not trigger BPDU Guard because end hosts do not send BPDUs; adding a rogue switch (`SW-ROGUE`, `2960-24TT`) and cabling `SW-ROGUE` (`FastEthernet0/1` [TO BE CONFIRMED]) to `BR-ASW1` (`FastEthernet0/7`) via Copper Straight-Through reproduced the fault.
-- **Affected Devices & CLI Configuration:** `BR-ASW1` (`FastEthernet0/7`), `BR-ASW2` (baseline access hardening), `SW-ROGUE` (test rogue switch).
+- **CCNA Exam Takeaways / Traps:**
+  - A valid RIB entry and `FULL` OSPF adjacencies do not guarantee reachability if the target host is absent/offline or blocked by upstream filtering/ACL placement.
+  - Always document temporary security relaxations (such as removing `enable secret`) and close unresolved tickets as `Open / Escalated` rather than false-resolved.
 
-~~~cisco
-configure terminal
-interface FastEthernet0/7
- switchport mode access
- switchport access vlan 10
- spanning-tree portfast
- spanning-tree bpduguard enable
- no shutdown
-exit
-interface range FastEthernet0/1 - 24
- spanning-tree bpduguard enable
-exit
-end
-write memory
-~~~
-
-- **Verification Commands & Outputs:** `FastEthernet0/7` on `BR-ASW1` transitioned to `err-disabled` with `%SPANTREE-2-BLOCK_BPDUGUARD`, `%PM-4-ERR_DISABLE`, and `%CDP-4-NATIVE_VLAN_MISMATCH`. After removing `SW-ROGUE`, recovery used `shutdown` followed by `no shutdown` on `FastEthernet0/7`.
-
-~~~cisco
-show interfaces status err-disabled
-show spanning-tree inconsistentports
-show log
-~~~
-
-### 4. Subnetting Series 3 & Section 11 Diagnostic Baseline (`192.168.30.11`)
-- **Root Cause & Rationale:** Validated VLAN 40 (`10.65.40.0/24`, 254 usable hosts) and GRE Tunnel (`172.16.19.0/30`, 2 usable hosts). Section 11 (100% packet loss to `192.168.30.11`) remains queued for live L3/L2 output capture across `BR-RTR`, `BR-DSW1`, `BR-ASW1`, and `BR-ASW2`.
-
-~~~cisco
-show ip route 192.168.30.11
-show ip arp | include 192.168.30
-show ip access-lists
-show interfaces trunk
-~~~
-
-### 5. CCNA Exam Takeaways
-- Static routes (`AD 1`) preempt OSPF (`AD 110`) for overlapping prefixes, which can mask upstream routing defects if left undocumented.
-- DHCP Snooping trust must be applied on uplink/trunk ports; Option 82 handling (`ip dhcp snooping information option`) can affect relay behavior in enterprise deployments.
-- PortFast without BPDU Guard weakens edge protection; `err-disabled` recovery requires removing the offending BPDU source before `shutdown` / `no shutdown` or automatic `errdisable recovery`.
 ## Section 11 — Lab Note: Temporary Removal of enable secret
 
 ### 1. Root Cause & Rationale
