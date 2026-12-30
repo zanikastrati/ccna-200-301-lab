@@ -17,3 +17,15 @@ sh standby br
 wr
 ~~~
 
+## Verification Commands & Outputs
+
+- inventory.ini (SHA256: EC6D06ADBEF490ECA373CF57C74D125790D945B4A901EDB618794299B78E1542, 0 tabs): defines [switches_core] with BR-DSW1 (ansible_network_os=ios, ansible_connection=network_cli, ansible_user=netadmin).
+- audit.yml (SHA256: F711205FDB782D072561C5A668F5BC244C71D895AE3BE05A8B709BA69AD41528, 0 tabs): read-only cisco.ios.ios_command playbook verified with MGMT-VTY-ACL and VS Code YAML with Script.
+- Packet Tracer CLI limitation: sh ip ospf int Vl254 returned Invalid input; sh ip route ospf returned empty output in that capture.
+
+## CCNA Exam Takeaways / Traps
+
+- OSPF FULL adjacency (Control Plane) does not guarantee RIB route installation or Data Plane reachability.
+- Standard VTY ACLs filter source IPv4 only and must be paired with SSH transport, AAA, and saved config (wr).
+- Always verify zero tabs, exact ACL naming, and SHA256 hashes before syncing IaC artifacts to Git.
+
