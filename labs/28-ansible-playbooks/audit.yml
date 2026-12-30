@@ -1,0 +1,11 @@
+﻿---
+- name: Audit BR-DSW1 management and routing state
+  hosts: switches_core
+  gather_facts: false
+  tasks:
+    - name: Collect baseline show outputs
+      cisco.ios.ios_command:
+        commands:
+          - sh ip int br
+          - sh ip ospf nei
+          - sh access-lists MGMT-VTY-ACL
