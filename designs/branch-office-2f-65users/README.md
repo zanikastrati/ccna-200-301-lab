@@ -280,3 +280,15 @@ wr
 ### CCNA Exam Takeaways / Traps
 - Control plane RIB/OSPF presence does not guarantee end-to-end data plane forwarding.
 - Standard ACL ordering matters: deny any above permit shadows valid management subnets.
+
+## Section 11 - 192.168.30.11 (Open / Escalated)
+- Control Plane routes exist; Data Plane fails past 10.0.1.1 (0/5 ping, traceroute * * *).
+- Edge-Router ARP lacks 192.168.30.11; NAT Hits 0 Misses 117; VTY-MGMT-ONLY has shadowed deny any.
+- BR-DSW1/2 lack Vlan30 SVI; escalated to HQ.
+~~~cisco
+en
+sh ip route 192.168.30.11
+sh ip nat stat
+sh access-lists
+wr
+~~~
