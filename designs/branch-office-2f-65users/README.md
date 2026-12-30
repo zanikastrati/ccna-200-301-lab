@@ -230,3 +230,29 @@ write memory
 - Named ACL sequence ordering matters: a deny any entry before a permit statement prevents matching traffic from ever being evaluated.
 - Distinguish DHCP snooping administrative enablement from operational state and verify ARP vs binding tables before enabling DAI.
 - Treat no enable secret strictly as a temporary lab workaround and restore strong credentials before baseline sign-off.
+
+## Section 11 - 192.168.30.11 Reachability (Open / Escalated)
+
+### Root Cause & Rationale
+- Control plane routes exist (Edge-Router static 192.168.30.0/24 via 10.0.1.1 redistributed in OSPF; BR-RTR O E2 192.168.30.0/24 via 10.65.250.1), while data plane reachability fails beyond 10.0.1.1 (0/5 ping, traceroute * * * at hops 3-14).
+- Edge-Router ARP lacks 192.168.30.11 and NAT shows Hits: 0, Misses: 117; VTY-MGMT-ONLY contains a shadowed rule (30 deny any before 40 permit 10.65.99.0/24).
+- BR-DSW1 and BR-DSW2 have no Vlan30 SVI and no 192.168.30.11 ARP entry; escalation remains with HQ/upstream.
+
+### Affected Devices & CLI Configuration
+~~~cisco
+en
+sh ip route 192.168.30.11
+sh ip nat stat
+sh access-lists
+sh ip arp
+wr
+~~~
+
+### Verification Commands & Outputs
+- BR-RTR traceroute 192.168.30.11: hop 1 10.65.250.1, hop 2 10.0.1.1, hops 3-14 * * *.
+- BR-RTR extended ping 192.168.30.11: 0/5 (0 percent success).
+- BR-DSW2 sh spanning-tree vlan 30: Fa0/3 Altn BLK, Gi0/2 Root FWD; BR-DSW1 root for VLAN 30.
+
+### CCNA Exam Takeaways / Traps
+- Control plane RIB/OSPF presence does not guarantee end-to-end data plane forwarding.
+- Standard ACL ordering matters: deny any above permit shadows valid management subnets.
